@@ -78,12 +78,12 @@
       "id": "atlas",
       "title": "The Atlas of Lost Worlds",
       "blurb": "Five paper worlds, a fox with a secret, and classic puzzles that open the road home.",
-      "version": 1,
+      "version": 2,
       "versionName": "1.0",
       "levels": 5,
       "pages": 100,
       "path": "packs/atlas/",
-      "bytes": 8547290,
+      "bytes": 8547373,
       "files": 23
     }
   ]

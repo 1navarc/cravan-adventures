@@ -1,6 +1,6 @@
 cravan-pack 1
 id atlas
-version 1
+version 2
 63ca5e15c5565042ce2b8354f800020a8435d1ed 21840 assets/boulders.webp
 d30cf9d79758c8bcdfee321d94600df1f4770825 24300 assets/bridge.webp
 5ba6e3de0283893ebbbf5f08457c3db9e208f7cc 522588 assets/city.webp
@@ -16,7 +16,7 @@ cb1ffcf9b6956721b37a6b7b9cf0cc523a367c9b 3601284 assets/journey.mp3
 d84a6aa84d4811a9eb1d8135dbba7b6498adf167 642128 assets/temple.webp
 4ddf28ca60fdef5fdbae1b3ac365985b423ba8dd 511344 assets/title.webp
 6366e41719a8bb993b241104dba7854d035d944c 592460 assets/valley.webp
-212a5b3f0999a1aea11a839f63aad2bbf81f3ee3 27975 game.js
+0bb98d9f830aa767ab6874982545826b57ab1c7a 28058 game.js
 57b1288bf18ad8aa3817e2a87103e6a01b73b20d 635 index.html
 f042c0defa162436471346d15058199d07279bbe 2432 layouts.js
 748b7cfb91fa1d3f3998084eca3ee37cd254bdb2 7761 puzzles.js
