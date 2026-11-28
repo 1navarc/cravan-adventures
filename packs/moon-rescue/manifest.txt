@@ -1,6 +1,6 @@
 cravan-pack 1
 id moon-rescue
-version 5
+version 6
 fe396b41fe0eb9aa6a49c0a49569733d9a9a56b6 109120 audio/biggs_after.mp3
 8ec835a28f035bea0e5837e456a91b79f3545a8d 169306 audio/biggs_first.mp3
 c7fcd01d87e5e813fd834da5bf5d09b3b2964a98 129600 audio/biggs_give.mp3
@@ -313,4 +313,4 @@ d54887b950824daaaa6574d295fa06db013a16d2 307006 img/p99.webp
 175a90f180355b56e65f4104313287d6af0982f8 85830 img/radio_pip.webp
 fca1b12500c28f8d2931c16ea9bca0a8bfd544df 237775 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
-7085df9cdaf6df81029d1cadd410352ef8a73a1c 3287 rating.js
+10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js

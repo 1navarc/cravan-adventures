@@ -1,6 +1,6 @@
 cravan-pack 1
 id paper-peak
-version 7
+version 8
 2bd453807adce4f440095619c4358c0f60b0ba74 89893 audio/biggs_after.mp3
 8cafa552dec3c2c6a507b34c17d2b2adba31c9fc 156349 audio/biggs_first.mp3
 423e716aa55e887b45b80b718a57224a9ee43a02 170560 audio/biggs_give.mp3
@@ -289,4 +289,4 @@ f5979aba99badc4bcee68e27f51c62dc03fb16ab 346534 img/p97.webp
 08b4b631ba01fe2549fc72f30bcc2b667deb2ef6 241972 img/p99.webp
 9dc27ff76a39520a92d61d78167e342b2bd2ba28 182195 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
-7085df9cdaf6df81029d1cadd410352ef8a73a1c 3287 rating.js
+10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js

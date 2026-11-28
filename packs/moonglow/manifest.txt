@@ -1,6 +1,6 @@
 cravan-pack 1
 id moonglow
-version 9
+version 10
 8c2a63b6a574ea1d94c61f2ed55c4c610e371dca 1799006 assets/cast-bea.png
 2450659fcc16344d0f19c88af9260c68c1949319 2117120 assets/cast-kit.png
 546e22c792bffeab2f8bc7702c9d4299c7dcac67 350234 assets/cast-lumi.png
@@ -466,7 +466,7 @@ d5497ed4f82e24ef7176eb625287f34715aa83ee 415176 assets/p2-room-99.webp
 6319d5fbbe13dcfbc18ce8d36d347c99cb2869ef 4201578 assets/pageant-score.mp3
 903b1026044d459fb60968e0bf6e26ebeb95de7f 1730053 assets/pip.png
 51a366133254958583c6b1dc2d7c4a2842638050 333884 assets/rating-backdrop.webp
-7085df9cdaf6df81029d1cadd410352ef8a73a1c 3287 assets/rating.js
+10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 assets/rating.js
 99accad0cdf84601104e94d4b72099f96d81bd9c 3118089 assets/room-1.png
 d62370b0b4837207413a82f6f43fed637646cb14 2972769 assets/room-10.png
 157006c5684b447df99974bb8c16305de7ac06af 2645455 assets/room-11-blocked.png

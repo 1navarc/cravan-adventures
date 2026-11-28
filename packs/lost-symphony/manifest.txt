@@ -1,6 +1,6 @@
 cravan-pack 1
 id lost-symphony
-version 4
+version 5
 ec10a8bc4deed33fc354aeee36b300996a9ec3a7 118326 audio/baron_crew.mp3
 0607ce7a3222b85aa59a04e6502b57041c3ace0a 119998 audio/baron_drum.mp3
 dbcca2aa3f6787cb22affa3abab918a76fdfe360 89069 audio/baron_echo.mp3
@@ -336,4 +336,4 @@ c59b57728bbb76f478441d60b4461a575b8bcfbf 351418 img/p98.webp
 222c22435fffe9577d712a320677dba1c07cc0c0 124298 img/radio_baron.webp
 22a55050a88a91c61eca41d9f6ef9db6452e27f5 256007 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
-7085df9cdaf6df81029d1cadd410352ef8a73a1c 3287 rating.js
+10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js

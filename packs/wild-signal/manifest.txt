@@ -1,6 +1,6 @@
 cravan-pack 1
 id wild-signal
-version 16
+version 17
 1a97903d798711cd52512f6df623dacdbf2f6e0c 601382 audio/amb_dawn.mp3
 eb8862e6603f3a0d46155da5ed2be856c69b1264 601382 audio/amb_ember.mp3
 9bcbd17f02c0539b63efc86bcc27a522c3bce30a 601382 audio/amb_highland.mp3
@@ -274,4 +274,4 @@ dff8ba27a97abf52feaf6d8c5023cca37fbac826 3443832 img/region-3.png
 29f6e61b020de11b3175fea475411a35b4d69db0 3410687 img/region-4.png
 c89a5155299572920b4d70438fecd8879dc4d851 458707 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
-7085df9cdaf6df81029d1cadd410352ef8a73a1c 3287 rating.js
+10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js

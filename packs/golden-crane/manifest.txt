@@ -1,6 +1,6 @@
 cravan-pack 1
 id golden-crane
-version 2
+version 3
 b92d6e0c3bb52e8762a176f35d935a1faa351e9b 81964 audio/barbara_again.mp3
 0f11875a5d6a611bbad576060a90fadd9828e3aa 175168 audio/barbara_board.mp3
 3ff66e71d1100c244bbd8ac805ae6cb6f660fb10 140896 audio/barbara_bye.mp3
@@ -378,4 +378,4 @@ dd6d7d90a1e281e9840c3d03f5246c23a07930d7 108768 img/port_granface.webp
 49ddcedf6483b780e797af7173c2bb12d75f01d3 95076 img/port_rex.webp
 7a1788c39ecddff0965a101bb0ddda358b04ba94 330716 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
-7085df9cdaf6df81029d1cadd410352ef8a73a1c 3287 rating.js
+10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js
