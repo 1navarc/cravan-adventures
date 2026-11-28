@@ -73,6 +73,18 @@
       "path": "packs/moonglow/",
       "bytes": 284999989,
       "files": 704
+    },
+    {
+      "id": "atlas",
+      "title": "The Atlas of Lost Worlds",
+      "blurb": "Five paper worlds, a fox with a secret, and classic puzzles that open the road home.",
+      "version": 1,
+      "versionName": "1.0",
+      "levels": 5,
+      "pages": 100,
+      "path": "packs/atlas/",
+      "bytes": 8547290,
+      "files": 23
     }
   ]
 }
