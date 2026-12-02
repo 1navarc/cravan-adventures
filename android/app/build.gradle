@@ -22,8 +22,8 @@ android {
         applicationId 'com.cravan.adventures'
         minSdk 23
         targetSdk 34
-        versionCode((project.findProperty('vc') ?: '22') as Integer)
-        versionName '1.1-tablet'
+        versionCode((project.findProperty('vc') ?: '25') as Integer)
+        versionName '1.1.1-tablet'
         buildConfigField 'String', 'SHELF_URL', "\"${shelf}\""
         // plain http is only allowed in the emulator test build
         manifestPlaceholders = [cleartext: shelf.startsWith('http://') ? 'true' : 'false']

@@ -1,0 +1,9 @@
+Paper Trail controls
+
+The user selected Paper Trail from three ChatGPT Image concepts.
+paper_button.png was generated using the built-in image-generation tool with transparency.
+Android draws the directional arrows, folded-map symbol, exit symbol, and OK text on this shared paper texture.
+The same image is tinted gold for OK. Reusing one texture keeps the APK small.
+
+Final asset prompt:
+Use case: ui-mockup. Create a production game UI asset from the selected Paper Trail concept in the reference. Output exactly ONE blank cream paper button face, square image with true transparent background. Orthographic front view. Match the concept's warm ivory layered cardstock, softly rounded square silhouette, softly beveled stacked paper edge, fine subtle grain, and a small golden-amber folded corner at the TOP RIGHT. Remove the arrow completely: this must be a BLANK paper button backplate with absolutely NO symbols, letters, arrows, text, logo, surrounding composition, or other buttons. The blank face will have crisp icons added by Android code. Fill approximately 94% of the canvas with the button, evenly centered with only a very narrow transparent margin for its restrained soft shadow. Do not include the sample game scene or headings. Preserve alpha transparency around the rounded corners. Clean, charming, tactile, readable on a small 48dp touchscreen button.

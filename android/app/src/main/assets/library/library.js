@@ -22,7 +22,11 @@
     if(s.busy) return [['cancel','Cancel download']];
     if(s.have>=0) result.push(['play','Play']);
     else if(native[p.id]!=null&&!imported[p.id]) result.push(['native','Play installed']);
-    if(s.have<0||p.version>s.have) result.push(['download',s.have>=0?'Update':s.cancelled?'Resume download':'Download']);
+    if(s.have<0||p.version>s.have) {
+      const label=s.have>=0?'Update':s.cancelled?'Resume':'Download';
+      const estimate=(s.have>=0||s.cancelled?'up to ':'')+size(p.bytes);
+      result.push(['download',label+' · '+estimate]);
+    }
     if(s.have>=0||native[p.id]!=null) result.push(['remove','Remove']);
     result.push(['rate',window.CravanRating.read(p.id)?window.CravanRating.read(p.id)+' ★':'☆']);
     return result;

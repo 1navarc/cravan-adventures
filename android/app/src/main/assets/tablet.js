@@ -9,6 +9,9 @@
     .cravan-tablet button { touch-action: manipulation; }
     .cravan-tablet .menu, .cravan-tablet #panel { overscroll-behavior: contain; }
     .cravan-tablet #speech { cursor: pointer; }
+    /* The native corner pad replaces the older packs' scattered movement buttons. */
+    .cravan-tablet #hud > .arrow, .cravan-tablet #hud > #ok,
+    .cravan-tablet #hud > #mapbtn { display: none !important; }
     @media (max-height: 600px) {
       .cravan-tablet .title h1 { font-size: 2.5em; }
       .cravan-tablet .puzzle-wrap { inset: 3% 4%; }
@@ -18,6 +21,38 @@
     }
   `;
   document.head.append(style);
+  // Open each adventure's actual map, without advancing dialogue or opening its general menu.
+  window.cravanOpenMap = function () {
+    const atlas = window.AtlasGame;
+    if (atlas) {
+      if (atlas.mode === 'title') return 'start';
+      if (atlas.mode === 'map') return 'opened';
+      if (atlas.busy || document.querySelector('#speech.show') ||
+          !['explore', 'puzzle', 'menu', 'settings', 'journal'].includes(atlas.mode)) return 'busy';
+      // Capture the game's own return mode so a map opened during a puzzle returns to that puzzle.
+      if (atlas.mode === 'explore' || atlas.mode === 'puzzle') atlas.openMenu();
+      atlas.openMap(Math.floor(atlas.state.room / 20));
+      return atlas.mode === 'map' ? 'opened' : 'busy';
+    }
+    const moonglow = window.Moonglow;
+    if (moonglow) {
+      if (moonglow.mode === 'title') return 'start';
+      if (moonglow.mode === 'map') return 'opened';
+      if (!['explore', 'menu', 'mapRoom'].includes(moonglow.mode)) return 'busy';
+      moonglow.action('map');
+      return moonglow.mode === 'map' ? 'opened' : 'busy';
+    }
+    const map = document.getElementById('map'), button = document.getElementById('mapbtn');
+    if (!map || !button) return 'loading';
+    const start = document.getElementById('start');
+    if (start && !start.hidden) return 'start';
+    if (!map.hidden) return 'opened';
+    if (button.disabled) return 'busy';
+    // Wild Signal hides this legacy button even after its map is collected.
+    // The game's click handler still enforces its own unlock and scene rules.
+    button.click();
+    return !map.hidden ? 'opened' : button.hidden ? 'locked' : 'busy';
+  };
   // Atlas dialogue is keyboard-only in the original pack. Tapping it now continues too.
   const speech = document.getElementById('speech');
   if (speech && window.AtlasGame) speech.addEventListener('click', () => {

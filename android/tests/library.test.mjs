@@ -39,7 +39,7 @@ test('downloads keep focus during progress, survive returning to the library, an
  assert.equal(f.w.document.querySelector('[data-game="paper-peak"] progress').value,50);
  f.busy['paper-peak']={done:5e6,total:10e6};f.w.shelf.refreshState();assert(f.button('paper-peak','cancel'));
  f.button('paper-peak','cancel').click();assert.deepEqual(f.calls.cancelled,['paper-peak']);
- delete f.busy['paper-peak'];f.w.shelf.onCancelled('paper-peak');assert.equal(f.button('paper-peak','download').textContent,'Resume download');
+ delete f.busy['paper-peak'];f.w.shelf.onCancelled('paper-peak');assert.equal(f.button('paper-peak','download').textContent,'Resume · up to 65 MB');
  f.installed['paper-peak']=8;f.w.shelf.onDone('paper-peak',8);assert(f.button('paper-peak','play'));f.close();
 });
 test('offline library still plays installed games and blocks new downloads',()=>{

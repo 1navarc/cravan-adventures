@@ -22,6 +22,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.FrameLayout;
 
 import java.io.ByteArrayOutputStream;
 import java.io.ByteArrayInputStream;
@@ -54,7 +55,8 @@ public class MainActivity extends Activity {
     private final Map<String, Integer> builtin = new HashMap<>();      // adventures that came inside the app, with their versions
 
     private WebView web;
-    private LinearLayout controls;
+    private FrameLayout controls;
+    private DirectionPad directionPad;
     private boolean television;
     private PackStore store;
     private volatile boolean inGame;
@@ -125,21 +127,29 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         television = ((UiModeManager) getSystemService(UI_MODE_SERVICE)).getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
         web.setBackgroundColor(0xFF14201B);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
+        FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF101D2C);
-        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
-        controls = new LinearLayout(this);
-        controls.setGravity(Gravity.CENTER);
-        controls.setPadding(dp(8), dp(6), dp(8), dp(6));
-        addControl("Library", "Return to adventure library", () -> showShelf(), 1.5f);
-        addControl("Menu", "Game menu or back", () -> handleBack(), 1.2f);
-        addControl("←", "Move left", () -> gameKey("ArrowLeft"), 1);
-        addControl("↑", "Move up", () -> gameKey("ArrowUp"), 1);
-        addControl("↓", "Move down", () -> gameKey("ArrowDown"), 1);
-        addControl("→", "Move right", () -> gameKey("ArrowRight"), 1);
-        addControl("OK", "Interact, select or continue", () -> gameKey("Enter"), 1.3f);
-        root.addView(controls, new LinearLayout.LayoutParams(-1, dp(68)));
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        controls = new FrameLayout(this);
+        LinearLayout navigation = new LinearLayout(this);
+        navigation.addView(controlButton("Map", "Open game map", this::showGameMap),
+                new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout.LayoutParams exitLayout = new LinearLayout.LayoutParams(dp(48), dp(48));
+        exitLayout.leftMargin = dp(8);
+        navigation.addView(controlButton("Exit", "Exit to adventure library", this::showShelf), exitLayout);
+        FrameLayout.LayoutParams navigationLayout = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT);
+        navigationLayout.setMargins(dp(12), dp(12), dp(12), dp(12));
+        controls.addView(navigation, navigationLayout);
+        directionPad = new DirectionPad(this);
+        addDirection("↑", "Move up", "ArrowUp", 1, 0);
+        addDirection("←", "Move left", "ArrowLeft", 0, 1);
+        addDirection("OK", "Interact, select or continue", "Enter", 1, 1);
+        addDirection("→", "Move right", "ArrowRight", 2, 1);
+        addDirection("↓", "Move down", "ArrowDown", 1, 2);
+        FrameLayout.LayoutParams padLayout = new FrameLayout.LayoutParams(dp(152), dp(152), Gravity.BOTTOM | Gravity.RIGHT);
+        padLayout.setMargins(dp(12), dp(12), dp(12), dp(12));
+        controls.addView(directionPad, padLayout);
+        root.addView(controls, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
@@ -197,6 +207,7 @@ public class MainActivity extends Activity {
     }
 
     private void showShelf() {
+        directionPad.stop();
         inGame = false;
         controls.setVisibility(View.GONE);
         keepAwake(!cancels.isEmpty());
@@ -217,25 +228,31 @@ public class MainActivity extends Activity {
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 
-    private void addControl(String text, String description, Runnable action, float weight) {
-        Button button = new Button(this);
-        button.setText(text);
-        button.setTextSize(16);
-        button.setAllCaps(false);
+    private Button controlButton(String text, String description, Runnable action) {
+        Button button = new PaperButton(this, text);
         button.setContentDescription(description);
-        button.setTextColor(0xFFF5F1E8);
-        android.graphics.drawable.GradientDrawable background = new android.graphics.drawable.GradientDrawable();
-        background.setColor(0xFF263F50);
-        background.setCornerRadius(dp(9));
-        background.setStroke(dp(1), 0xFF637B89);
-        button.setBackground(new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x55F0CF91), background, null));
-        button.setMinWidth(dp(48));
-        button.setMinimumWidth(dp(48));
+        if (Build.VERSION.SDK_INT >= 26) button.setTooltipText(description);
         button.setOnClickListener(v -> action.run());
-        LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -1, weight);
-        layout.setMargins(dp(3), 0, dp(3), 0);
-        controls.addView(button, layout);
+        return button;
+    }
+
+    private void addDirection(String text, String description, String key, int column, int row) {
+        Button button = controlButton(text, description, () -> gameKey(key));
+        button.setSoundEffectsEnabled(false);
+        directionPad.addKey(button, column, row, !"Enter".equals(key));
+    }
+
+    private void showGameMap() {
+        if (!inGame) return;
+        directionPad.stop();
+        web.evaluateJavascript("window.cravanOpenMap ? window.cravanOpenMap() : 'loading'", result -> {
+            if (!inGame || "\"opened\"".equals(result)) return;
+            String message = "\"start\"".equals(result) ? "Start or continue your adventure to open its map"
+                    : "\"locked\"".equals(result) ? "Find this adventure's map first"
+                    : "\"busy\"".equals(result) ? "Finish this scene to open the map"
+                    : "The map is still loading";
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void gameKey(String key) {
@@ -454,7 +471,7 @@ public class MainActivity extends Activity {
                 keepAwake(true);
                 web.loadUrl(url);
                 web.requestFocus();
-                Toast.makeText(MainActivity.this, television ? "Hold Back to return to your adventures" : "Tap to play · Use the arrows and OK below when needed", Toast.LENGTH_LONG).show();
+                Toast.makeText(MainActivity.this, television ? "Hold Back to return to your adventures" : "Hold or slide on the corner arrows to move · Tap OK to interact", Toast.LENGTH_LONG).show();
                 Log.i(TAG, "playing " + id);
             });
         }
@@ -483,6 +500,7 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean has) {
         super.onWindowFocusChanged(has);
+        if (!has && directionPad != null) directionPad.stop();
         if (has) hideBars();
     }
 
@@ -504,7 +522,7 @@ public class MainActivity extends Activity {
         return true;
     }
 
-    @Override protected void onPause() { super.onPause(); web.onPause(); web.evaluateJavascript("document.querySelectorAll('audio').forEach(function(a){a.pause();})", null); }
+    @Override protected void onPause() { directionPad.stop(); super.onPause(); web.onPause(); web.evaluateJavascript("document.querySelectorAll('audio').forEach(function(a){a.pause();})", null); }
     @Override protected void onResume() { super.onResume(); web.onResume(); hideBars(); if(!inGame)js("window.shelf&&shelf.refreshState()"); }
     @Override protected void onDestroy() { for (AtomicBoolean c : cancels.values()) c.set(true); downloads.shutdownNow(); small.shutdownNow(); web.destroy(); web = null; super.onDestroy(); }
 }

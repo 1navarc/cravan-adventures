@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Tablet map checks</title>
+<style>body{font:16px system-ui;padding:24px;background:#f5f0e5;color:#183525}button{padding:12px}iframe{width:1280px;height:800px;border:1px solid #aaa}li{margin:8px 0}.fail{color:#a00}</style>
+<h1>Tablet map checks</h1><button id="run">Run seven-game map checks</button>
+<p id="status">Ready. These checks use the local preview, with temporary test saves.</p><ol id="results"></ol><iframe id="game" title="Game under test"></iframe>
+<script type="module">
+const legacy={'paper-peak':'paperpeak.level1','moon-rescue':'moonrescue.save1','lost-symphony':'lostsymphony.save1','golden-crane':'goldencrane.save1','wild-signal':'wildsignal.classic.save1'};
+const frame=document.getElementById('game'),status=document.getElementById('status'),results=document.getElementById('results');
+const check=(condition,message)=>{if(!condition)throw new Error(message);};
+function load(id){return new Promise((resolve,reject)=>{
+ const timer=setTimeout(()=>reject(new Error('Game load timed out')),15000);
+ frame.onload=()=>{clearTimeout(timer);resolve(frame.contentWindow);};
+ frame.src='/tablet-pack/'+id+'/index.html?tv=1&tablet=1';
+});}
+document.getElementById('run').onclick=async function(){
+ this.disabled=true;results.replaceChildren();let failures=0;
+ const saved=new Map(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]));
+ try {
+  for(const id of [...Object.keys(legacy),'moonglow','atlas']) {
+   status.textContent='Checking '+id;const item=document.createElement('li');results.append(item);
+   try {
+    if(legacy[id])localStorage.setItem(legacy[id],JSON.stringify({cur:5,inv:{map:true},visits:{5:1}}));
+    const w=await load(id),d=w.document;
+    check(w.cravanOpenMap()==='start','Title screen should stay in place');
+    if(legacy[id])d.getElementById('go').click();
+    else if(id==='atlas') {
+     w.AtlasGame.start();
+     for(let n=0;n<30&&d.querySelector('#speech.show');n++)w.AtlasGame.nextLine();
+    } else {
+     w.Moonglow.begin();
+     for(let n=0;n<40&&w.Moonglow.mode==='talk';n++)w.Moonglow.nextLine();
+    }
+    check(w.cravanOpenMap()==='opened','Map should open directly');
+    check(w.cravanOpenMap()==='opened','Tapping Map again should keep it open');
+    const map=d.querySelector(legacy[id]?'#map':id==='atlas'?'.map':'.map-heading');
+    check(map&&map.getBoundingClientRect().width>0,'Actual map should be visible');
+    if(legacy[id]) {
+     check(w.getComputedStyle(d.getElementById('a-down')).display==='none','Old arrow should be hidden');
+     check(w.getComputedStyle(d.getElementById('ok')).display==='none','Old OK should be hidden');
+    }
+    if(id==='atlas') {
+     w.AtlasGame.back();w.AtlasGame.openPuzzle();const puzzle=JSON.stringify(w.AtlasGame.puzzle);
+     check(w.cravanOpenMap()==='opened','Map should open from a puzzle');w.AtlasGame.back();
+     check(w.AtlasGame.mode==='puzzle'&&JSON.stringify(w.AtlasGame.puzzle)===puzzle,'Map must preserve the current puzzle');
+    }
+    item.textContent='PASS · '+id+' · actual map opens and stays visible';
+   } catch(error){failures++;item.className='fail';item.textContent='FAIL · '+id+' · '+error.message;}
+  }
+ } finally {
+  frame.src='about:blank';
+  for(const key of Object.keys(localStorage))if(!saved.has(key))localStorage.removeItem(key);
+  for(const [key,value] of saved)localStorage.setItem(key,value);
+  this.disabled=false;status.dataset.done='true';status.dataset.failures=String(failures);
+  status.textContent=(7-failures)+' passed · '+failures+' failed';
+ }
+};
+</script>
