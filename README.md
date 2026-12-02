@@ -1,5 +1,71 @@
-# Cravan Adventures downloads
+# Cravan Adventures
 
-Playable game files for the Cravan Adventures TV library. Games download individually and can be removed while keeping saved progress and device-local ratings.
+The main Cravan Adventures Android app and its seven downloadable games. Install the small launcher, choose which games to download, and play installed games offline. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
+
+## Download for Galaxy tablets
+
+**[Download the Galaxy APK](https://github.com/1navarc/cravan-adventures/releases/download/v1.1-tablet/Cravan-Adventures-Galaxy.apk)** · [Release details and installation instructions](https://github.com/1navarc/cravan-adventures/releases/tag/v1.1-tablet)
+
+Open the APK on your Galaxy and follow Android's installation prompts. Then open **Cravan Adventures**, download a game, and tap **Play**. This is version 1.1-tablet (build 22), a signed development build awaiting testing on a physical Galaxy tablet.
+
+The Android app is in `android/`. It supports touch on tablets (including Samsung Galaxy tablets) and remote navigation on Android TV. Tablet games use a persistent Library / Menu / arrow / OK control bar, alongside their own touch interactions. Games use landscape presentation; the library also adapts to smaller and portrait windows.
+
+## Games
+
+- Paper Peak
+- Moon Rescue
+- The Lost Symphony
+- The Temple of the Golden Crane
+- Wild Signal
+- Moonglow Magic Academy (both adventures)
+- The Atlas of Lost Worlds
+
+`catalog.json` describes the packs. Each `packs/<id>/manifest.txt` lists SHA-1 hashes and byte lengths. The downloader verifies every file before activating a pack, retains completed files when cancelled, reuses unchanged files during updates, and can recover the previous game after an interrupted update swap. Public downloads remain at `https://raw.githubusercontent.com/1navarc/cravan-adventures/main/`.
+
+## Android build
+
+Package: `com.cravan.adventures`, version code 22, version `1.1-tablet`. Minimum Android API 23; target API 34. The app uses the platform WebView and has no third-party Android dependencies. Keep Android System WebView up to date.
+
+With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
+
+```sh
+export ANDROID_HOME=/path/to/Android/sdk
+export JAVA_HOME=/path/to/jdk
+# Set CRAVAN_KEY_PASSWORD in the environment, without storing it in the repo.
+python3 tools/build-apk.py --work /path/to/scratch/build \
+  --output /path/to/Cravan-Adventures.apk --key /private/path/to/key.jks
+```
+
+This creates a signed **development APK** for sideload testing using official SDK tools. The signing key is not included. To update an existing installation while keeping its app data, use the same key. The Gradle project can also be opened in Android Studio; it uses AGP 9.5.1. Pass `-PsigningKey=/private/path/to/key.jks` for the existing development key. A Play Store release, release signing setup, and target-SDK modernization are separate work.
+
+## Checks
+
+```sh
+npm ci
+npm test
+mkdir -p /path/to/scratch/java-tests
+javac -d /path/to/scratch/java-tests \
+  android/app/src/main/java/com/cravan/adventures/PackStore.java \
+  android/app/src/main/java/com/cravan/adventures/HtmlCompatibility.java \
+  android/tests/PackStoreTest.java android/tests/HtmlCompatibilityTest.java \
+  android/tests/LiveDownloadTest.java
+java -cp /path/to/scratch/java-tests PackStoreTest "$PWD"
+java -cp /path/to/scratch/java-tests HtmlCompatibilityTest "$PWD" /path/to/scratch/repaired-html
+java -cp /path/to/scratch/java-tests LiveDownloadTest
+```
+
+The Java checks exercise real pack downloads, corruption rejection, cancellation/resume, update reuse, interruption recovery, removal, and all seven manifests. The library interaction suite covers offline state, download progress, cancellation, confirmation, ratings, filtering, and invalid catalogs.
+
+For browser layout/gameplay checks, run:
+
+```sh
+CRAVAN_COMPAT_DIR=/path/to/scratch/repaired-html python3 android/tests/preview-server.py
+# In another terminal, after installing Playwright Chromium:
+npm run test:games
+```
+
+The preview at `http://127.0.0.1:8766/library` uses a storage test double. It is not evidence of native Android downloads. The game preview uses the real game files and the same compatibility-adjusted HTML produced by the Java app code. The Android shell repairs misplaced finale rating hooks in four older packs while serving them; downloaded files and their hashes remain unchanged.
+
+Physical Galaxy testing is still required for installation, WebView audio, Android Back/gesture navigation, background lifecycle, and any import from separately installed legacy games. Opening scenes and tablet controls were checked for all seven games in a browser, including solving an Atlas puzzle at 1024×600. Full game walkthroughs were not performed.
 
 © Cravan Adventures. Published for downloading and playing; no license to redistribute or resell is granted.

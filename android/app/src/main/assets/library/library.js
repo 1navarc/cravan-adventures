@@ -1,0 +1,123 @@
+(function () {
+  'use strict';
+  const app = window.CravanApp;
+  const $ = id => document.getElementById(id);
+  const states = new Map();
+  let packs = [], native = {}, imported = {}, online = false, filter = 'all', dialog = null, previousFocus = '';
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const size = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.max(0, Math.ceil(n / 1048576)) + ' MB';
+  const state = id => { if (!states.has(id)) states.set(id, {have:-1,busy:false,done:0,total:0,error:'',cancelled:false}); return states.get(id); };
+  const pack = id => packs.find(p => p.id === id);
+  function focusSaved(key) { const b = [...document.querySelectorAll('[data-focus]')].find(x => x.dataset.focus === key); if (b && !b.disabled) b.focus({preventScroll:true}); }
+  function pull() {
+    try {
+      const data = JSON.parse(app.installed()), transfers = JSON.parse(app.transfers());
+      native = JSON.parse(app.nativeGames()); imported = JSON.parse(app.importedGames());
+      packs.forEach(p => { const s=state(p.id); s.have=(data.packs||{})[p.id]??-1; s.busy=(data.busy||[]).includes(p.id); if (transfers[p.id]) Object.assign(s,transfers[p.id]); });
+      $('storage').textContent = typeof data.free === 'number' ? size(data.free) + ' available' : '';
+    } catch (e) { $('connection').textContent='Could not read device storage. Try reopening the app.'; }
+  }
+  function actions(p) {
+    const s=state(p.id), result=[];
+    if(s.busy) return [['cancel','Cancel download']];
+    if(s.have>=0) result.push(['play','Play']);
+    else if(native[p.id]!=null&&!imported[p.id]) result.push(['native','Play installed']);
+    if(s.have<0||p.version>s.have) result.push(['download',s.have>=0?'Update':s.cancelled?'Resume download':'Download']);
+    if(s.have>=0||native[p.id]!=null) result.push(['remove','Remove']);
+    result.push(['rate',window.CravanRating.read(p.id)?window.CravanRating.read(p.id)+' ★':'☆']);
+    return result;
+  }
+  function badge(p) { const s=state(p.id); return s.busy?'Downloading':s.have>=0?(p.version>s.have?'Update available':'Ready to play'):native[p.id]!=null?'Installed separately':size(p.bytes)+' download'; }
+  function render() {
+    const focus=document.activeElement?.dataset.focus;
+    $('all-count').textContent=packs.length;
+    $('downloaded-count').textContent=packs.filter(p=>state(p.id).have>=0).length;
+    $('all').setAttribute('aria-pressed',filter==='all'); $('downloaded').setAttribute('aria-pressed',filter==='downloaded');
+    const shown=packs.filter(p=>filter==='all'||state(p.id).have>=0||state(p.id).busy);
+    $('empty').hidden=shown.length>0;
+    $('games').innerHTML=shown.map(p=>{
+      const s=state(p.id); let art='covers/'+p.id+'.jpg'; try { art=app.coverUrl(p.id)||art; } catch(e) {}
+      return '<article class="card" data-game="'+p.id+'" aria-labelledby="title-'+p.id+'"><div class="art"><img src="'+esc(art)+'" alt="" loading="lazy"><span class="badge">'+badge(p)+'</span></div><div class="card-content"><h3 id="title-'+p.id+'">'+esc(p.title)+'</h3><p class="blurb">'+esc(p.blurb||'')+'</p><p class="meta">'+p.levels+' levels · '+p.pages+' places to explore · v'+esc(p.versionName||p.version)+'</p><div class="download-status" '+(s.busy?'':'hidden')+'><progress max="100" value="0" aria-label="Download '+esc(p.title)+'"></progress><span></span></div><p class="error" role="status">'+esc(s.error)+'</p>'+(s.cancelled?'<p class="cancel-note">Download paused. Completed files are kept for next time.</p>':'')+'<div class="actions">'+actions(p).map(([a,label],i)=>'<button data-id="'+p.id+'" data-action="'+a+'" data-focus="'+p.id+'-'+a+'" class="'+(a==='rate'?'rate':i===0?'primary':'quiet')+'" '+(a==='download'&&!online?'disabled title="Connect to the internet and refresh the library"':'')+' aria-label="'+esc(a==='rate'?'Rate '+p.title:label+' '+p.title)+'">'+label+'</button>').join('')+'</div></div></article>';
+    }).join('');
+    document.querySelectorAll('.card .art img').forEach(img => {
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = 'covers/' + img.closest('[data-game]').dataset.game + '.jpg';
+      };
+    });
+    shown.forEach(p=>updateProgress(p.id));
+    if(focus)focusSaved(focus);
+  }
+  function updateProgress(id) {
+    const el=document.querySelector('[data-game="'+id+'"] .download-status'); if(!el)return;
+    const s=state(id); el.hidden=!s.busy;
+    el.querySelector('progress').value=s.total?Math.max(0,Math.min(100,100*s.done/s.total)):0;
+    el.querySelector('span').textContent=s.total?size(s.done)+' / '+size(s.total):'Waiting to download…';
+  }
+  function closeDialog(remove) {
+    if(!dialog)return;const id=dialog;dialog=null;$('veil').hidden=true;
+    document.querySelector('main').inert=false;document.querySelector('header').inert=false;
+    if(remove){state(id).error='';app.remove(id);}
+    pull();render();focusSaved(previousFocus);
+  }
+  function act(id,action) {
+    const p=pack(id);if(!p||dialog)return;const s=state(id);
+    if(action==='play'&&!s.busy)app.play(id);
+    else if(action==='native')app.playNative(id);
+    else if(action==='download'&&online&&!s.busy){Object.assign(s,{busy:true,error:'',cancelled:false,done:0,total:0});app.download(id,p.path);render();focusSaved(id+'-cancel');}
+    else if(action==='cancel'){app.cancel(id);}
+    else if(action==='rate')CravanRating.open(id,p.title,()=>{render();focusSaved(id+'-rate');});
+    else if(action==='remove'&&!s.busy){
+      dialog=id;previousFocus=id+'-remove';
+      $('dialog-title').textContent='Remove '+p.title+'?';
+      $('dialog-text').textContent='This frees the game’s storage. Your saved progress and ratings stay on this device, ready when you download it again.'+(native[id]!=null?' Android will also ask before removing the separate game app.':'');
+      $('veil').hidden=false;document.querySelector('main').inert=true;document.querySelector('header').inert=true;$('keep').focus();
+    }
+  }
+  window.shelf={
+    onCatalog(text,isOnline){
+      try { const c=typeof text==='string'?JSON.parse(text):text;
+        if(!c||!Array.isArray(c.packs))throw Error('catalog');
+        const valid=c.packs.filter(p=>p&&/^[a-z0-9][a-z0-9-]{0,40}$/.test(p.id)&&typeof p.title==='string'&&p.path==='packs/'+p.id+'/'&&Number.isInteger(p.version)&&p.version>=0&&Number.isFinite(p.bytes)&&p.bytes>=0&&Number.isInteger(p.levels)&&Number.isInteger(p.pages));
+        if(!valid.length||new Set(valid.map(p=>p.id)).size!==valid.length)throw Error('empty catalog');
+        packs=valid;online=!!isOnline;
+        $('connection').textContent=online?'Library up to date':'Offline · Downloaded games are ready';
+      } catch(e) {online=false;$('connection').textContent='Library unavailable. Check your connection and refresh.';}
+      $('refresh').disabled=false;pull();render();
+    },
+    onProgress(id,done,total){const s=state(id);const wasBusy=s.busy;Object.assign(s,{busy:true,done,total});if(!wasBusy)render();else updateProgress(id);},
+    onDone(id,v){Object.assign(state(id),{busy:false,have:v,error:'',cancelled:false});pull();render();},
+    onError(id,message){Object.assign(state(id),{busy:false,error:message});pull();render();},
+    onCancelled(id){Object.assign(state(id),{busy:false,cancelled:true});pull();render();},
+    refreshState(){pull();render();},
+    back(){if(CravanRating.active()){window.ppBack();return true;}if(dialog){closeDialog(false);return true;}if(filter!=='all'){filter='all';render();$('all').focus();return true;}return false;}
+  };
+  document.addEventListener('click',e=>{
+    if(CravanRating.active())return;
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='keep')closeDialog(false);else if(b.id==='remove')closeDialog(true);
+    else if(dialog)return;
+    else if(b.id==='refresh'){$('connection').textContent='Checking for updates…';b.disabled=true;app.refresh();}
+    else if(b.id==='all'||b.id==='downloaded'){filter=b.id;render();}
+    else if(b.dataset.action)act(b.dataset.id,b.dataset.action);
+  });
+  // Remote / keyboard support remains available alongside touch.
+  document.addEventListener('keydown',e=>{
+    if(CravanRating.active())return;
+    if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();if(!shelf.back())app.exit();return;}
+    const candidates=[...(dialog?$('veil'):document).querySelectorAll('button:not(:disabled)')].filter(b=>b.getClientRects().length&&(!b.closest('.veil')||dialog));
+    if(dialog&&e.key==='Tab'){e.preventDefault();const i=candidates.indexOf(document.activeElement);candidates[(i+(e.shiftKey?-1:1)+candidates.length)%candidates.length]?.focus();return;}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(e.repeat)return;(document.activeElement?.tagName==='BUTTON'?document.activeElement:candidates[0])?.click();return;}
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
+    const current=document.activeElement;if(!candidates.includes(current)){candidates[0]?.focus();return;}
+    const r=current.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight',sign=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
+    let best=null,score=Infinity;
+    candidates.forEach(b=>{if(b===current)return;const t=b.getBoundingClientRect(),dx=t.left+t.width/2-x,dy=t.top+t.height/2-y,along=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);if(along>4){const n=along+cross*3;if(n<score){score=n;best=b;}}});
+    best?.focus();
+  });
+  if(!app){$('connection').textContent='Open this library in the Cravan Adventures app.';return;}
+  if(app.device()==='tv'){document.body.classList.add('tv');$('hint').textContent='Arrows to browse · OK to choose · Back to return';}
+  try{shelf.onCatalog(app.cached(),false);}catch(e){}
+  app.refresh();
+})();

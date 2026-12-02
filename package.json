@@ -1,0 +1,12 @@
+{
+  "name": "cravan-adventures",
+  "private": true,
+  "scripts": {
+    "test": "node --test android/tests/library.test.mjs",
+    "test:games": "node android/tests/games.test.mjs"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4",
+    "playwright": "1.58.2"
+  }
+}
