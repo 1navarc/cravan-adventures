@@ -4,9 +4,9 @@ The main Cravan Adventures Android app and its seven downloadable games. Install
 
 ## Download for Galaxy tablets
 
-**[Download the Galaxy APK · 5.6 MB](https://github.com/1navarc/cravan-adventures/releases/download/v1.1.1-tablet/Cravan-Adventures-Galaxy.apk)** · [Release details and installation instructions](https://github.com/1navarc/cravan-adventures/releases/tag/v1.1.1-tablet)
+**[Download the Galaxy APK · 5.6 MB](https://github.com/1navarc/cravan-adventures/releases/download/v1.1.2-tablet/Cravan-Adventures-Galaxy.apk)** · [Release details and installation instructions](https://github.com/1navarc/cravan-adventures/releases/tag/v1.1.2-tablet)
 
-Open the APK on your Galaxy and follow Android's installation prompts. Then open **Cravan Adventures**, download a game, and tap **Play**. This is version 1.1.1-tablet (build 25), a signed development build installed and opened on a Samsung Galaxy Tab S7+ (SM-T970). Download buttons show each game’s size before downloading; updates and resumed downloads show the maximum remaining transfer size.
+Open the APK on your Galaxy and follow Android's installation prompts. Then open **Cravan Adventures**, download a game, and tap **Play**. This is version 1.1.2-tablet (build 26), a signed development build installed and opened on a Samsung Galaxy Tab S7+ (SM-T970). Map scrolling keeps the artwork and masks together to avoid flicker on Galaxy WebView. Download buttons show each game’s size before downloading; updates and resumed downloads show the maximum remaining transfer size.
 
 The Android app is in `android/`. It supports touch on tablets (including Samsung Galaxy tablets) and remote navigation on Android TV. Tablet games use a compact directional pad in the bottom-right corner: tap or hold an arrow to move, slide to change direction, and tap the central OK button to interact. Paper Trail map and exit icons sit in the bottom-left corner, alongside each game’s own touch interactions. The map icon opens the current adventure’s map when available; Exit returns to the library. Games use landscape presentation; the library also adapts to smaller and portrait windows.
 
@@ -24,7 +24,7 @@ The Android app is in `android/`. It supports touch on tablets (including Samsun
 
 ## Android build
 
-Package: `com.cravan.adventures`, version code 25, version `1.1.1-tablet`. Minimum Android API 23; target API 34. The app uses the platform WebView and has no third-party Android dependencies. Keep Android System WebView up to date.
+Package: `com.cravan.adventures`, version code 26, version `1.1.2-tablet`. Minimum Android API 23; target API 34. The app uses the platform WebView and has no third-party Android dependencies. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
@@ -69,6 +69,6 @@ Map checks can also be run in a browser at `http://127.0.0.1:8766/android/tests/
 
 The preview at `http://127.0.0.1:8766/library` uses a storage test double. It is not evidence of native Android downloads. The game preview uses the real game files and the same compatibility-adjusted HTML produced by the Java app code. The Android shell repairs misplaced finale rating hooks in four older packs while serving them; downloaded files and their hashes remain unchanged.
 
-Installation and library display were verified on a physical Galaxy tablet. Further physical-device testing is still needed for WebView audio, Android Back/gesture navigation, background lifecycle, and any import from separately installed legacy games. Opening scenes and tablet controls were checked for all seven games in a browser, including solving an Atlas puzzle at 1024×600. Full game walkthroughs were not performed.
+Installation, library display, directional-pad taps/holds/slides, Map and Exit, and scrolling in both directions were verified on a physical Galaxy tablet. A recording of Paper Peak reproduced the map-layer flash before the fix and showed stable layers after it. Further physical-device testing is still needed for WebView audio, Android Back/gesture navigation, background lifecycle, and any import from separately installed legacy games. Opening scenes and tablet controls were checked for all seven games in a browser, including solving an Atlas puzzle at 1024×600. Full game walkthroughs were not performed.
 
 © Cravan Adventures. Published for downloading and playing; no license to redistribute or resell is granted.

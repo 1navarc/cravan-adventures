@@ -2,7 +2,7 @@
   "name": "cravan-adventures",
   "private": true,
   "scripts": {
-    "test": "node --test android/tests/library.test.mjs",
+    "test": "node --test android/tests/library.test.mjs android/tests/tablet-map-pan.test.mjs",
     "test:games": "node android/tests/games.test.mjs",
     "test:maps": "node android/tests/tablet-map.test.mjs"
   },

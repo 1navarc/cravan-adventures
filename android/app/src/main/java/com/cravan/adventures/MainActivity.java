@@ -192,7 +192,10 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageFinished(WebView v, String url) {
                 Log.i(TAG, "loaded " + (inGame ? "adventure" : "shelf page"));
-                if (inGame && !television) v.evaluateJavascript(asset("tablet.js"), null);
+                if (inGame && !television) {
+                    v.evaluateJavascript(asset("tablet.js"), null);
+                    v.evaluateJavascript(asset("tablet-map-pan.js"), null);
+                }
                 if(inGame&&restoreId!=null){final String id=restoreId;restoreId=null;String data=progress().getString("backup."+id,"{}");
                     v.evaluateJavascript("(function(){try{var d="+data+";Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});return true;}catch(e){return false;}})()",ok->{
                         if("true".equals(ok)){progress().edit().putBoolean("restore."+id,false).commit();v.reload();}

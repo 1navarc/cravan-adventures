@@ -20,7 +20,8 @@ document.getElementById('run').onclick=async function(){
    try {
     if(legacy[id])localStorage.setItem(legacy[id],JSON.stringify({cur:5,inv:{map:true},visits:{5:1}}));
     const w=await load(id),d=w.document;
-    check(w.cravanOpenMap()==='start','Title screen should stay in place');
+    const initialMapResult=w.cravanOpenMap();
+    check(initialMapResult==='start','Title screen should stay in place: '+initialMapResult+' ('+(w.AtlasGame?.mode||w.Moonglow?.mode||w.location.pathname)+')');
     if(legacy[id])d.getElementById('go').click();
     else if(id==='atlas') {
      w.AtlasGame.start();
@@ -36,13 +37,27 @@ document.getElementById('run').onclick=async function(){
     if(legacy[id]) {
      check(w.getComputedStyle(d.getElementById('a-down')).display==='none','Old arrow should be hidden');
      check(w.getComputedStyle(d.getElementById('ok')).display==='none','Old OK should be hidden');
+     await new Promise(resolve=>w.requestAnimationFrame(resolve));
+     const layers=[...d.querySelectorAll('#mapgrid .mapworld, #mapgrid .mapfar')];
+     const artwork=d.querySelector('#mapgrid image');
+     check(layers.length===3,'All map layers should be present');
+     const locations=[];
+     for(const key of ['ArrowRight','ArrowLeft']) {
+      d.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+      await new Promise(resolve=>setTimeout(resolve,350));
+      check(layers.every(layer=>!layer.style.transform&&layer.hasAttribute('transform')),'Panning must use SVG coordinates');
+      check(!d.getElementById('map').hidden,'Scrolling must keep the map open');
+      locations.push(layers[0].getAttribute('transform'));
+     }
+     check(locations[0]!==locations[1],'Map should move in both directions');
+     check(d.querySelector('#mapgrid image')===artwork,'Scrolling must retain map artwork');
     }
     if(id==='atlas') {
      w.AtlasGame.back();w.AtlasGame.openPuzzle();const puzzle=JSON.stringify(w.AtlasGame.puzzle);
      check(w.cravanOpenMap()==='opened','Map should open from a puzzle');w.AtlasGame.back();
      check(w.AtlasGame.mode==='puzzle'&&JSON.stringify(w.AtlasGame.puzzle)===puzzle,'Map must preserve the current puzzle');
     }
-    item.textContent='PASS · '+id+' · actual map opens and stays visible';
+    item.textContent='PASS · '+id+' · map opens'+(legacy[id]?' and pans in both directions':' and stays visible');
    } catch(error){failures++;item.className='fail';item.textContent='FAIL · '+id+' · '+error.message;}
   }
  } finally {

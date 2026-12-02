@@ -28,7 +28,7 @@ app.set('{'+ns+'}debuggable','true')
 tree.write(work/'AndroidManifest.xml',encoding='utf-8',xml_declaration=True)
 for name in ['generated','classes','dex']: (work/name).mkdir(exist_ok=True)
 run(bt/'aapt2','compile','--dir',src/'res','-o',work/'resources.zip')
-run(bt/'aapt2','link','-o',work/'resources.apk','-I',android,'--manifest',work/'AndroidManifest.xml','--java',work/'generated','--min-sdk-version','23','--target-sdk-version','34','--version-code','25','--version-name','1.1.1-tablet','-A',src/'assets',work/'resources.zip')
+run(bt/'aapt2','link','-o',work/'resources.apk','-I',android,'--manifest',work/'AndroidManifest.xml','--java',work/'generated','--min-sdk-version','23','--target-sdk-version','34','--version-code','26','--version-name','1.1.2-tablet','-A',src/'assets',work/'resources.zip')
 config=work/'generated/com/cravan/adventures/BuildConfig.java'
 import json
 config.write_text('package com.cravan.adventures; public final class BuildConfig { public static final boolean DEBUG = true; public static final String SHELF_URL = '+json.dumps(a.shelf)+'; }\n')

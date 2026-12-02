@@ -35,7 +35,7 @@ class Preview(SimpleHTTPRequestHandler):
    if rel=='index.html':
     compat=Path(os.environ.get('CRAVAN_COMPAT_DIR','/nonexistent'))/(game+'.html')
     html=(compat.read_text() if compat.is_file() else path.read_text()).replace('<head>','<head><script>window.PaperPeakApp={close:()=>parent.location.href="/library"};</script>',1)
-    html += '<script src="/android/app/src/main/assets/tablet.js"></script>'
+    html += '<script src="/android/app/src/main/assets/tablet.js"></script><script src="/android/app/src/main/assets/tablet-map-pan.js"></script>'
     self.send(html);return
    self.path='/packs/'+game+'/files/'+rel
   super().do_GET()
