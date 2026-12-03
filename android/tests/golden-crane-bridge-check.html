@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><title>Golden Crane bridge checks</title>
+<style>body{font:16px system-ui;padding:24px;background:#f5f0e5;color:#183525}button{padding:12px}iframe{width:100%;max-width:1280px;height:720px;border:1px solid #aaa}li{margin:8px 0}.fail{color:#a00}</style>
+<h1>Golden Crane bridge checks</h1><button id="run">Check rope bridge</button>
+<p id="status">Ready. Checks use temporary preview saves; the tablet is unaffected.</p><ol id="results"></ol><iframe id="game" title="Golden Crane under test"></iframe>
+<script type="module">
+const frame=document.getElementById('game'),status=document.getElementById('status'),results=document.getElementById('results'),key='goldencrane.save1';
+const check=(ok,message)=>{if(!ok)throw Error(message);},pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const data=()=>JSON.parse(localStorage.getItem(key));
+async function load(save){
+ localStorage.setItem(key,JSON.stringify(save));
+ await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Game load timed out')),15000);frame.onload=()=>{clearTimeout(timer);resolve();};frame.src='/tablet-pack/golden-crane/index.html?tv=1&tablet=1&check='+Math.random();});
+ const w=frame.contentWindow,d=w.document;
+ d.getElementById('t-sound').click();d.getElementById('t-music').click();d.getElementById('go').click();
+ return {w,d};
+}
+const scene=d=>d.querySelector('#pages .page .scene > image')?.getAttribute('href');
+async function step(w,direction,room){
+ w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Arrow'+direction,bubbles:true,cancelable:true}));
+ for(let n=0;n<80&&data().cur!==room;n++)await pause(25);
+ check(data().cur===room,'Expected room '+room+', got '+data().cur);
+ await pause(30);
+}
+const seed=(cur,rope=false)=>({cur,inv:{map:true,...(rope?{rope:true}:{})},got:{map:true,...(rope?{rope:true}:{})},visits:{[cur]:1},flags:{},said:{}});
+document.getElementById('run').onclick=async function(){
+ this.disabled=true;results.replaceChildren();delete status.dataset.done;let failures=0,count=0;
+ const old=localStorage.getItem(key);
+ async function test(name,run){count++;const li=document.createElement('li');results.append(li);status.textContent=name;try{await run();li.textContent='PASS · '+name;}catch(e){failures++;li.className='fail';li.textContent='FAIL · '+name+' · '+e.message;}}
+ try {
+  await test('Without rope: broken bridge remains blocked',async()=>{
+   const {w,d}=await load(seed(9));check(scene(d)==='img/p09.webp','Bridge must look broken before collecting rope');
+   d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));await pause(900);
+   check(data().cur===9,'Must not cross without rope');check(scene(d)==='img/p09.webp','Blocked crossing must not repair artwork');
+  });
+  await test('Existing rope save: repaired bridge, crossing and return',async()=>{
+   const save=seed(9,true);save.inv.brush=true;save.got.brush=true;save.flags.compass=true;
+   const {w,d}=await load(save);check(scene(d)==='img/p09_repaired.webp','Existing saves must show repaired bridge');
+   const image=new w.Image();image.src='img/p09_repaired.webp';await image.decode();check(image.naturalWidth===1672,'Repaired art must load at game resolution');
+   await step(w,'Right',10);await step(w,'Left',9);check(scene(d)==='img/p09_repaired.webp','Bridge must stay repaired after returning');
+   check(data().inv.rope&&data().inv.brush&&data().flags.compass,'Inventory and solved puzzles must be preserved');
+  });
+  await test('New rope pickup: bridge repairs in the same play session',async()=>{
+   const {w,d}=await load(seed(3));d.getElementById('ok').click();check(data().inv.rope,'Real pickup must collect rope');
+   for(const [dir,room] of [['Right',4],['Right',5],['Right',6],['Right',7],['Right',8],['Up',18],['Right',19],['Down',9]])await step(w,dir,room);
+   check(scene(d)==='img/p09_repaired.webp','New rope must update art without reloading the game');
+   await step(w,'Right',10);check(data().inv.rope,'Crossing keeps the existing inventory behavior');
+  });
+  await test('Fresh save: repaired artwork does not leak into a new adventure',async()=>{
+   const {d}=await load(seed(9));check(scene(d)==='img/p09.webp','New adventure must start with the broken bridge');
+  });
+ } finally {
+  frame.src='about:blank';if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);
+  this.disabled=false;status.dataset.done='true';status.dataset.failures=String(failures);status.textContent=(count-failures)+' passed · '+failures+' failed';
+ }
+};
+</script>

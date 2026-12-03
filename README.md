@@ -18,6 +18,8 @@ The Android app is in `android/`. It supports touch on tablets (including Samsun
 
 The library lists only these three games, including when an older seven-game catalog is cached on the device.
 
+Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is collected, including in existing saves. Use **Refresh library**, then **Update** on Golden Crane to get the game update; the main APK does not need reinstalling.
+
 `catalog.json` describes the packs. Each `packs/<id>/manifest.txt` lists SHA-1 hashes and byte lengths. The downloader verifies every file before activating a pack, retains completed files when cancelled, reuses unchanged files during updates, and can recover the previous game after an interrupted update swap. Public downloads remain at `https://raw.githubusercontent.com/1navarc/cravan-adventures/main/`.
 
 ## Android build
@@ -61,9 +63,12 @@ CRAVAN_COMPAT_DIR=/path/to/scratch/repaired-html python3 android/tests/preview-s
 # In another terminal, after installing Playwright Chromium:
 npm run test:games
 npm run test:maps
+npm run test:bridge
 ```
 
 Map checks can also be run in a browser at `http://127.0.0.1:8766/android/tests/tablet-map-check.html`; the three available games are checked for opening, scrolling, dragging, and keeping arrow controls synchronized.
+
+The bridge regression at `http://127.0.0.1:8766/android/tests/golden-crane-bridge-check.html` checks blocked crossing without rope, pickup during play, existing saves, returning over the bridge, and a fresh adventure.
 
 The preview at `http://127.0.0.1:8766/library` uses a storage test double. It is not evidence of native Android downloads. The game preview uses the real game files and the same compatibility-adjusted HTML produced by the Java app code. The Android shell repairs misplaced finale rating hooks in four older packs while serving them; downloaded files and their hashes remain unchanged.
 

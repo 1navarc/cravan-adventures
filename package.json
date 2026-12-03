@@ -4,7 +4,8 @@
   "scripts": {
     "test": "node --test android/tests/library.test.mjs android/tests/tablet-map-pan.test.mjs",
     "test:games": "node android/tests/games.test.mjs",
-    "test:maps": "node android/tests/tablet-map.test.mjs"
+    "test:maps": "node android/tests/tablet-map.test.mjs",
+    "test:bridge": "node android/tests/golden-crane-bridge.test.mjs"
   },
   "devDependencies": {
     "happy-dom": "21.0.4",
