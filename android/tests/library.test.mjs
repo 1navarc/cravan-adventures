@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const root=new URL('../app/src/main/assets/library/',import.meta.url);
 const catalog=JSON.parse(fs.readFileSync(new URL('catalog.json',root),'utf8'));
-function fixture({online=true,installed={'atlas':2},busy={}}={}) {
+function fixture({online=true,installed={'golden-crane':3},busy={},setup={started:true},cached=catalog}={}) {
   const w=new Window({url:'http://localhost/'}),calls={played:[],removed:[],downloads:[],cancelled:[]};
   const native={};
-  w.CravanApp={device:()=>'tablet',base:()=>'',coverUrl:()=>'',cached:()=>JSON.stringify(catalog),
+  w.CravanApp={device:()=>'tablet',base:()=>'',coverUrl:()=>'',cached:()=>JSON.stringify(cached),
     installed:()=>JSON.stringify({packs:installed,busy:Object.keys(busy),free:2e9}),transfers:()=>JSON.stringify(busy),nativeGames:()=>JSON.stringify(native),importedGames:()=>'{}',
     refresh:()=>w.shelf.onCatalog(catalog,online),play:id=>calls.played.push(id),playNative:id=>calls.played.push(id),
+    downloadDefault:()=>{if(setup.started)return;setup.started=true;if(installed['golden-crane']!=null||busy['golden-crane'])return;calls.downloads.push('golden-crane');busy['golden-crane']={done:0,total:0};},
     download:id=>{calls.downloads.push(id);busy[id]={done:0,total:0};},cancel:id=>calls.cancelled.push(id),
     remove:id=>{calls.removed.push(id);delete installed[id];},exit:()=>{calls.exited=true;}};
   w.document.write(fs.readFileSync(new URL('index.html',root),'utf8').replace(/<script[\s\S]*?<\/script>/g,''));
@@ -19,19 +20,42 @@ function fixture({online=true,installed={'atlas':2},busy={}}={}) {
   const button=(id,action)=>w.document.querySelector(`[data-id="${id}"][data-action="${action}"]`);
   return {w,calls,installed,busy,native,button,close:()=>{w.happyDOM.abort();w.close();}};
 }
-test('all seven adventures have individual download and play controls',()=>{
- const f=fixture();assert.equal(f.w.document.querySelectorAll('.card').length,7);
- f.button('atlas','play').click();assert.deepEqual(f.calls.played,['atlas']);
- f.button('moonglow','download').click();assert.deepEqual(f.calls.downloads,['moonglow']);
- assert(f.button('moonglow','cancel'));assert(!f.button('moonglow','play'));f.close();
+test('only the three ready adventures have individual controls',()=>{
+ const f=fixture();assert.equal(f.w.document.querySelectorAll('.card').length,3);
+ assert.deepEqual([...f.w.document.querySelectorAll('.card')].map(c=>c.dataset.game),['golden-crane','moon-rescue','paper-peak']);
+ f.button('golden-crane','play').click();assert.deepEqual(f.calls.played,['golden-crane']);
+ f.button('moon-rescue','download').click();assert.deepEqual(f.calls.downloads,['moon-rescue']);
+ assert(f.button('moon-rescue','cancel'));assert(!f.button('moon-rescue','play'));f.close();
+});
+test('unready games stay hidden even with an old cached or refreshed catalog',()=>{
+ const old=structuredClone(catalog);
+ for(const id of ['lost-symphony','wild-signal','moonglow','atlas'])old.packs.push({...old.packs[0],id,path:'packs/'+id+'/'});
+ const f=fixture({online:false,cached:old});
+ f.w.shelf.onCatalog(old,false);
+ assert.deepEqual([...f.w.document.querySelectorAll('.card')].map(c=>c.dataset.game),['golden-crane','moon-rescue','paper-peak']);
+ f.w.shelf.onCatalog(old,true);assert.equal(f.w.document.querySelectorAll('.card').length,3);f.close();
+});
+test('first online connection downloads Golden Crane once, and cancelling survives reopening',()=>{
+ const setup={started:false},f=fixture({online:false,installed:{},setup});
+ assert.deepEqual(f.calls.downloads,[]);assert.equal(setup.started,false);
+ f.w.shelf.onCatalog(catalog,true);assert.deepEqual(f.calls.downloads,['golden-crane']);assert(f.button('golden-crane','cancel'));
+ f.w.shelf.onCatalog(catalog,true);assert.equal(f.calls.downloads.length,1);
+ f.button('golden-crane','cancel').click();delete f.busy['golden-crane'];f.w.shelf.onCancelled('golden-crane');
+ f.w.shelf.onCatalog(catalog,true);assert.equal(f.calls.downloads.length,1);f.close();
+ const reopened=fixture({installed:{},setup});assert.deepEqual(reopened.calls.downloads,[]);reopened.close();
+});
+test('an installed or deliberately removed starter game is not downloaded again',()=>{
+ const setup={started:false},f=fixture({setup});assert.deepEqual(f.calls.downloads,[]);assert.equal(setup.started,true);
+ f.button('golden-crane','remove').click();f.w.document.getElementById('remove').click();
+ f.w.shelf.onCatalog(catalog,true);assert.deepEqual(f.calls.downloads,[]);assert(f.button('golden-crane','download'));f.close();
 });
 test('removal is confirmed, and keeps progress and local ratings',()=>{
- const f=fixture();f.w.localStorage.setItem('atlas.save','journey');f.w.localStorage.setItem('cravan.rating.atlas','5');
- f.button('atlas','remove').click();assert.equal(f.w.document.getElementById('veil').hidden,false);
+ const f=fixture();f.w.localStorage.setItem('goldencrane.save1','journey');f.w.localStorage.setItem('cravan.rating.golden-crane','5');
+ f.button('golden-crane','remove').click();assert.equal(f.w.document.getElementById('veil').hidden,false);
  assert.equal(f.w.document.activeElement.id,'keep');f.w.shelf.back();assert.equal(f.calls.removed.length,0);
- f.button('atlas','remove').click();f.w.document.getElementById('remove').click();
- assert.deepEqual(f.calls.removed,['atlas']);assert.equal(f.w.localStorage.getItem('atlas.save'),'journey');
- assert.equal(f.w.CravanRating.read('atlas'),5);assert(f.button('atlas','download'));f.close();
+ f.button('golden-crane','remove').click();f.w.document.getElementById('remove').click();
+ assert.deepEqual(f.calls.removed,['golden-crane']);assert.equal(f.w.localStorage.getItem('goldencrane.save1'),'journey');
+ assert.equal(f.w.CravanRating.read('golden-crane'),5);assert(f.button('golden-crane','download'));f.close();
 });
 test('downloads keep focus during progress, survive returning to the library, and allow cancellation',()=>{
  const f=fixture();f.button('paper-peak','download').click();const cancel=f.button('paper-peak','cancel');cancel.focus();
@@ -44,19 +68,19 @@ test('downloads keep focus during progress, survive returning to the library, an
 });
 test('offline library still plays installed games and blocks new downloads',()=>{
  const f=fixture({online:false});assert(f.button('paper-peak','download').disabled);
- assert(!f.button('atlas','play').disabled);f.button('atlas','play').click();assert.deepEqual(f.calls.played,['atlas']);
+ assert(!f.button('golden-crane','play').disabled);f.button('golden-crane','play').click();assert.deepEqual(f.calls.played,['golden-crane']);
  f.w.document.getElementById('downloaded').click();assert.equal(f.w.document.querySelectorAll('.card').length,1);
- assert(f.w.shelf.back());assert.equal(f.w.document.querySelectorAll('.card').length,7);f.close();
+ assert(f.w.shelf.back());assert.equal(f.w.document.querySelectorAll('.card').length,3);f.close();
 });
 test('failed downloads can be retried; ratings can be saved or skipped',()=>{
- const f=fixture();f.button('atlas','rate').click();f.w.document.querySelector('[aria-label="4 stars"]').click();
- assert.equal(f.w.CravanRating.read('atlas'),4);f.button('moon-rescue','rate').click();assert(f.w.shelf.back());assert.equal(f.w.CravanRating.read('moon-rescue'),0);
- f.button('moonglow','download').click();delete f.busy.moonglow;f.w.shelf.onError('moonglow','Connection interrupted.');
- assert(f.button('moonglow','download'));assert.match(f.w.document.querySelector('[data-game="moonglow"] .error').textContent,/interrupted/);f.close();
+ const f=fixture();f.button('golden-crane','rate').click();f.w.document.querySelector('[aria-label="4 stars"]').click();
+ assert.equal(f.w.CravanRating.read('golden-crane'),4);f.button('moon-rescue','rate').click();assert(f.w.shelf.back());assert.equal(f.w.CravanRating.read('moon-rescue'),0);
+ f.button('moon-rescue','download').click();delete f.busy['moon-rescue'];f.w.shelf.onError('moon-rescue','Connection interrupted.');
+ assert(f.button('moon-rescue','download'));assert.match(f.w.document.querySelector('[data-game="moon-rescue"] .error').textContent,/interrupted/);f.close();
 });
 test('invalid remote catalog cannot inject markup or change pack paths',()=>{
  const f=fixture();const bad=structuredClone(catalog);bad.packs[0].title='<img src=x onerror=alert(1)>';
  bad.packs[1].path='../escape/';f.w.shelf.onCatalog(bad,true);
- assert.equal(f.w.document.querySelector('#title-paper-peak img'),null);assert.equal(f.w.document.querySelector('[data-game="moon-rescue"]'),null);
+ assert.equal(f.w.document.querySelector('#title-golden-crane img'),null);assert.equal(f.w.document.querySelector('[data-game="moon-rescue"]'),null);
  f.w.shelf.onCatalog('not json',true);assert(f.button('paper-peak','download').disabled);f.close();
 });

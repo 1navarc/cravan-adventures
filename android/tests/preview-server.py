@@ -18,7 +18,7 @@ class Preview(SimpleHTTPRequestHandler):
   if url.path=='/rating-regression':
    self.send((Path(os.environ['CRAVAN_COMPAT_DIR'])/'rating-regression.html').read_text());return
   if url.path=='/tablet':
-   game=parse_qs(url.query).get('game',['atlas'])[0]
+   game=parse_qs(url.query).get('game',['golden-crane'])[0]
    if game not in IDS:self.send_error(404);return
    buttons=''.join('<button data-key="'+key+'">'+label+'</button>' for key,label in [('Escape','Menu'),('ArrowLeft','←'),('ArrowUp','↑'),('ArrowDown','↓'),('ArrowRight','→'),('Enter','OK')])
    self.send('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;width:100%;height:100%;background:#101d2c}iframe{width:100%;height:calc(100% - 68px);border:0;display:block}nav{height:68px;display:flex;align-items:center;gap:8px;padding:0 12px}button{flex:1;height:52px;font:600 16px system-ui;background:#243f50;border:1px solid #5c7583;color:white;border-radius:8px}</style></head><body><iframe title="'+game+'" src="/tablet-pack/'+game+'/index.html?tv=1&tablet=1"></iframe><nav><button id="library">Library</button>'+buttons+'</nav><script>document.querySelector("nav").onclick=e=>{if(e.target.id==="library"){location.href="/library";return;}const key=e.target.dataset.key;if(!key)return;let d=document.querySelector("iframe").contentDocument;d.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));};</script></body></html>');return

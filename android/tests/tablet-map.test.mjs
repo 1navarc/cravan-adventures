@@ -5,7 +5,7 @@ const browser=await chromium.launch({headless:true});
 try {
  const page=await browser.newPage();
  await page.goto(base+'android/tests/tablet-map-check.html');
- await page.getByRole('button',{name:'Run seven-game map checks'}).click();
+ await page.getByRole('button',{name:'Run available-game map checks'}).click();
  await page.locator('#status[data-done="true"]').waitFor({timeout:120000});
  console.log(await page.locator('#results').innerText());
  assert.equal(await page.locator('#status').getAttribute('data-failures'),'0');

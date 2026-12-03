@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
     private final ExecutorService small = Executors.newSingleThreadExecutor();
     private final Map<String, AtomicBoolean> cancels = new ConcurrentHashMap<>();
     private final Map<String, long[]> transferProgress = new ConcurrentHashMap<>();
+    private final Object defaultDownloadLock = new Object();
     private long backDown;
     private boolean backHeld;
     private String pendingLegacyId, pendingOperation, restoreId;
@@ -404,6 +405,20 @@ public class MainActivity extends Activity {
                     js("window.shelf&&shelf.onCatalog(" + q(last) + ",false)");
                 }
             });
+        }
+
+        /** First online library visit starts the starter game once; cancellation/removal stays respected. */
+        @JavascriptInterface public void downloadDefault() {
+            synchronized (defaultDownloadLock) {
+                if (inGame) return;
+                android.content.SharedPreferences setup = getSharedPreferences("library_setup", MODE_PRIVATE);
+                String key = "golden_crane_default_started_v1";
+                if (setup.getBoolean(key, false)) return;
+                if (!setup.edit().putBoolean(key, true).commit()) return;
+                if (store.installedVersion("golden-crane") >= 0 || builtinVersion("golden-crane") >= 0
+                        || cancels.containsKey("golden-crane")) return;
+                download("golden-crane", "packs/golden-crane/");
+            }
         }
 
         @JavascriptInterface public void download(final String id, final String path) {

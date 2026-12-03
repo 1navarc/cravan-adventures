@@ -3,6 +3,7 @@
   const app = window.CravanApp;
   const $ = id => document.getElementById(id);
   const states = new Map();
+  const available = ['golden-crane', 'moon-rescue', 'paper-peak'];
   let packs = [], native = {}, imported = {}, online = false, filter = 'all', dialog = null, previousFocus = '';
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const size = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.max(0, Math.ceil(n / 1048576)) + ' MB';
@@ -82,11 +83,12 @@
     onCatalog(text,isOnline){
       try { const c=typeof text==='string'?JSON.parse(text):text;
         if(!c||!Array.isArray(c.packs))throw Error('catalog');
-        const valid=c.packs.filter(p=>p&&/^[a-z0-9][a-z0-9-]{0,40}$/.test(p.id)&&typeof p.title==='string'&&p.path==='packs/'+p.id+'/'&&Number.isInteger(p.version)&&p.version>=0&&Number.isFinite(p.bytes)&&p.bytes>=0&&Number.isInteger(p.levels)&&Number.isInteger(p.pages));
+        const valid=c.packs.filter(p=>p&&available.includes(p.id)&&typeof p.title==='string'&&p.path==='packs/'+p.id+'/'&&Number.isInteger(p.version)&&p.version>=0&&Number.isFinite(p.bytes)&&p.bytes>=0&&Number.isInteger(p.levels)&&Number.isInteger(p.pages));
         if(!valid.length||new Set(valid.map(p=>p.id)).size!==valid.length)throw Error('empty catalog');
-        packs=valid;online=!!isOnline;
+        packs=valid.sort((a,b)=>available.indexOf(a.id)-available.indexOf(b.id));online=!!isOnline;
         $('connection').textContent=online?'Library up to date':'Offline · Downloaded games are ready';
       } catch(e) {online=false;$('connection').textContent='Library unavailable. Check your connection and refresh.';}
+      if(online&&pack('golden-crane')&&typeof app.downloadDefault==='function')app.downloadDefault();
       $('refresh').disabled=false;pull();render();
     },
     onProgress(id,done,total){const s=state(id);const wasBusy=s.busy;Object.assign(s,{busy:true,done,total});if(!wasBusy)render();else updateProgress(id);},

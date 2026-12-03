@@ -3,14 +3,14 @@
   "name": "Cravan Adventures",
   "packs": [
     {
-      "id": "paper-peak",
-      "title": "Paper Peak",
-      "blurb": "Hike past rivers, lakes and waterfalls to the summit, building your way up with science.",
-      "version": 8,
-      "versionName": "0.6",
-      "bytes": 67171999,
-      "files": 289,
-      "path": "packs/paper-peak/",
+      "id": "golden-crane",
+      "title": "The Temple of the Golden Crane",
+      "blurb": "Follow Gran's journal through the night jungle, down the river and past the traps of a lost temple. A little spooky, very funny.",
+      "version": 3,
+      "versionName": "0.1",
+      "bytes": 72610235,
+      "files": 378,
+      "path": "packs/golden-crane/",
       "levels": 5,
       "pages": 100
     },
@@ -27,64 +27,16 @@
       "pages": 100
     },
     {
-      "id": "lost-symphony",
-      "title": "The Lost Symphony",
-      "blurb": "The orchestra has blown away and the concert is at sunrise. Learn five songs and bring the music home.",
-      "version": 5,
-      "versionName": "0.3",
-      "bytes": 79938648,
-      "files": 336,
-      "path": "packs/lost-symphony/",
+      "id": "paper-peak",
+      "title": "Paper Peak",
+      "blurb": "Hike past rivers, lakes and waterfalls to the summit, building your way up with science.",
+      "version": 8,
+      "versionName": "0.6",
+      "bytes": 67171999,
+      "files": 289,
+      "path": "packs/paper-peak/",
       "levels": 5,
       "pages": 100
-    },
-    {
-      "id": "golden-crane",
-      "title": "The Temple of the Golden Crane",
-      "blurb": "Follow Gran's journal through the night jungle, down the river and past the traps of a lost temple. A little spooky, very funny.",
-      "version": 3,
-      "versionName": "0.1",
-      "bytes": 72610235,
-      "files": 378,
-      "path": "packs/golden-crane/",
-      "levels": 5,
-      "pages": 100
-    },
-    {
-      "id": "wild-signal",
-      "title": "Wild Signal",
-      "blurb": "Befriend extraordinary creatures. Follow five songs to the keepers\u2019 lost meeting place.",
-      "version": 17,
-      "versionName": "1.1",
-      "levels": 5,
-      "pages": 100,
-      "path": "packs/wild-signal/",
-      "bytes": 502218372,
-      "files": 274
-    },
-    {
-      "id": "moonglow",
-      "title": "Moonglow Magic Academy",
-      "blurb": "Two complete adventures. Ten mysteries. One magical school with Luna and Lumi.",
-      "version": 10,
-      "versionName": "1.1",
-      "levels": 10,
-      "pages": 200,
-      "path": "packs/moonglow/",
-      "bytes": 284999989,
-      "files": 704
-    },
-    {
-      "id": "atlas",
-      "title": "The Atlas of Lost Worlds",
-      "blurb": "Five paper worlds, a fox with a secret, and classic puzzles that open the road home.",
-      "version": 2,
-      "versionName": "1.0",
-      "levels": 5,
-      "pages": 100,
-      "path": "packs/atlas/",
-      "bytes": 8547373,
-      "files": 23
     }
   ]
 }

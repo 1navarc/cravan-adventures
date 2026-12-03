@@ -1,30 +1,28 @@
 # Cravan Adventures
 
-The main Cravan Adventures Android app and its seven downloadable games. Install the small launcher, choose which games to download, and play installed games offline. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
+The main Cravan Adventures Android app currently offers three ready games. Golden Crane downloads automatically on the first online library visit; Moon Rescue and Paper Peak are optional downloads. Installed games work offline. Cancelling, removing, or finishing the starter download prevents future automatic attempts; it can still be downloaded manually. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
 
 ## Download for Galaxy tablets
 
-**[Download the Galaxy APK · 5.6 MB](https://github.com/1navarc/cravan-adventures/releases/download/v1.1.2-tablet/Cravan-Adventures-Galaxy.apk)** · [Release details and installation instructions](https://github.com/1navarc/cravan-adventures/releases/tag/v1.1.2-tablet)
+**[Download the Galaxy APK · 5.6 MB](https://github.com/1navarc/cravan-adventures/releases/download/v1.1.3-tablet/Cravan-Adventures-Galaxy.apk)** · [Release details and installation instructions](https://github.com/1navarc/cravan-adventures/releases/tag/v1.1.3-tablet)
 
-Open the APK on your Galaxy and follow Android's installation prompts. Then open **Cravan Adventures**, download a game, and tap **Play**. This is version 1.1.2-tablet (build 26), a signed development build installed and opened on a Samsung Galaxy Tab S7+ (SM-T970). Map scrolling keeps the artwork and masks together to avoid flicker on Galaxy WebView. Download buttons show each game’s size before downloading; updates and resumed downloads show the maximum remaining transfer size.
+Open the APK on your Galaxy and follow Android's installation prompts. Then open **Cravan Adventures**, let Golden Crane finish downloading, and tap **Play**. This is version 1.1.3-tablet (build 27), a signed development build installed and opened on a Samsung Galaxy Tab S7+ (SM-T970). Drag a finger left or right across the map to move it. Map scrolling keeps the artwork and masks together to avoid flicker on Galaxy WebView, and the arrows continue from the dragged position. Download buttons show each game’s size before downloading; updates and resumed downloads show the maximum remaining transfer size.
 
 The Android app is in `android/`. It supports touch on tablets (including Samsung Galaxy tablets) and remote navigation on Android TV. Tablet games use a compact directional pad in the bottom-right corner: tap or hold an arrow to move, slide to change direction, and tap the central OK button to interact. Paper Trail map and exit icons sit in the bottom-left corner, alongside each game’s own touch interactions. The map icon opens the current adventure’s map when available; Exit returns to the library. Games use landscape presentation; the library also adapts to smaller and portrait windows.
 
 ## Games
 
-- Paper Peak
-- Moon Rescue
-- The Lost Symphony
-- The Temple of the Golden Crane
-- Wild Signal
-- Moonglow Magic Academy (both adventures)
-- The Atlas of Lost Worlds
+- The Temple of the Golden Crane — automatic starter download (70 MB)
+- Moon Rescue — optional download (65 MB)
+- Paper Peak — optional download (65 MB)
+
+The library lists only these three games, including when an older seven-game catalog is cached on the device.
 
 `catalog.json` describes the packs. Each `packs/<id>/manifest.txt` lists SHA-1 hashes and byte lengths. The downloader verifies every file before activating a pack, retains completed files when cancelled, reuses unchanged files during updates, and can recover the previous game after an interrupted update swap. Public downloads remain at `https://raw.githubusercontent.com/1navarc/cravan-adventures/main/`.
 
 ## Android build
 
-Package: `com.cravan.adventures`, version code 26, version `1.1.2-tablet`. Minimum Android API 23; target API 34. The app uses the platform WebView and has no third-party Android dependencies. Keep Android System WebView up to date.
+Package: `com.cravan.adventures`, version code 27, version `1.1.3-tablet`. Minimum Android API 23; target API 34. The app uses the platform WebView and has no third-party Android dependencies. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
@@ -54,7 +52,7 @@ java -cp /path/to/scratch/java-tests HtmlCompatibilityTest "$PWD" /path/to/scrat
 java -cp /path/to/scratch/java-tests LiveDownloadTest
 ```
 
-The Java checks exercise real pack downloads, corruption rejection, cancellation/resume, update reuse, interruption recovery, removal, and all seven manifests. The library interaction suite covers offline state, download progress, cancellation, confirmation, ratings, filtering, and invalid catalogs.
+The Java checks exercise real pack downloads, corruption rejection, cancellation/resume, update reuse, interruption recovery, removal, and all seven manifests. The library interaction suite covers the three-game allowlist, old cached catalogs, one-time starter downloads, offline state, download progress, cancellation, removal, ratings, and invalid catalogs. Map animation tests cover dragging, edge limits, cancelled gestures, smooth retargeting, and reduced motion.
 
 For browser layout/gameplay checks, run:
 
@@ -65,7 +63,7 @@ npm run test:games
 npm run test:maps
 ```
 
-Map checks can also be run in a browser at `http://127.0.0.1:8766/android/tests/tablet-map-check.html`; all seven games were verified, including returning from the Atlas map to an active puzzle.
+Map checks can also be run in a browser at `http://127.0.0.1:8766/android/tests/tablet-map-check.html`; the three available games are checked for opening, scrolling, dragging, and keeping arrow controls synchronized.
 
 The preview at `http://127.0.0.1:8766/library` uses a storage test double. It is not evidence of native Android downloads. The game preview uses the real game files and the same compatibility-adjusted HTML produced by the Java app code. The Android shell repairs misplaced finale rating hooks in four older packs while serving them; downloaded files and their hashes remain unchanged.
 
