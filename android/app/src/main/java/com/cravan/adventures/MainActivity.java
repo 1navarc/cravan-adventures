@@ -3,7 +3,6 @@ package com.cravan.adventures;
 import android.app.Activity;
 import android.app.UiModeManager;
 import android.content.res.Configuration;
-import android.content.Intent;
 import org.json.JSONObject;
 import android.net.Uri;
 import android.os.Bundle;
@@ -67,51 +66,15 @@ public class MainActivity extends Activity {
     private final Object defaultDownloadLock = new Object();
     private long backDown;
     private boolean backHeld;
-    private String pendingLegacyId, pendingOperation, restoreId;
+    private String restoreId;
     private android.content.SharedPreferences progress() { return getSharedPreferences("retained_progress", MODE_PRIVATE); }
-    private String legacyPackage(String id) {
-        String[] choices = "moonglow".equals(id) ? new String[]{"com.cravan.moonglow"} : "wild-signal".equals(id) ? new String[]{"com.cravan.wildsignal.preview"} : "atlas".equals(id) ? new String[]{"com.cravan.atlas"} : new String[0];
-        for (String pkg : choices) try { getPackageManager().getPackageInfo(pkg, 0); return pkg; } catch (Exception ignored) { }
-        return null;
-    }
-    private void importOrRemove(String id, String operation) {
-        if (legacyPackage(id) == null || progress().getBoolean("captured."+id, false)) {
-            if ("remove".equals(operation)) removeReady(id); else new Shelf().playReady(id);
-            return;
-        }
-        pendingLegacyId=id;pendingOperation=operation;
-        Intent request=new Intent("com.cravan.EXPORT_PROGRESS");
-        request.setClassName(legacyPackage(id), "com.paperpeak.tv.MainActivity");
-        try { startActivityForResult(request, 701); }
-        catch (Exception e) { js("shelf.onError("+q(id)+",'Update the separately installed game before importing its saved progress.')"); }
+    private static boolean readyGame(String id) {
+        return "golden-crane".equals(id) || "moon-rescue".equals(id) || "paper-peak".equals(id);
     }
     private void removeReady(String id) {
         store.remove(id);
-        String pkg=legacyPackage(id);
-        if(pkg!=null) {
-            pendingLegacyId=id;
-            try { Intent remove=new Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:"+pkg));remove.putExtra(Intent.EXTRA_RETURN_RESULT,true);startActivityForResult(remove,702); }
-            catch(Exception e) { js("shelf.onError("+q(id)+",'Downloaded files removed. Android could not open the separate app removal screen.')"); }
-        }
         js("window.shelf&&shelf.refreshState()");
     }
-    @Override protected void onActivityResult(int request,int result,Intent data) {
-        super.onActivityResult(request,result,data);
-        if(request==701) {
-            String id=pendingLegacyId,op=pendingOperation;pendingLegacyId=null;pendingOperation=null;
-            if(id==null)return;
-            try {
-                if(result!=RESULT_OK||data==null)throw new Exception("No progress export");
-                String snapshot=data.getStringExtra("progress");
-                JSONObject values=new JSONObject(snapshot);
-                java.util.Iterator<String> keys=values.keys();
-                while(keys.hasNext()){String k=keys.next();if(!(k.startsWith("atlas.")||k.startsWith("moonglow.")||k.startsWith("wildsignal.")||k.startsWith("cravan.rating.")))throw new Exception("Unexpected save key");if(!(values.get(k) instanceof String))throw new Exception("Invalid save");}
-                if(!progress().edit().putString("backup."+id,values.toString()).putBoolean("captured."+id,true).putBoolean("restore."+id,true).commit())throw new Exception("Backup could not be saved");
-                if("remove".equals(op))removeReady(id);else new Shelf().playReady(id);
-            }catch(Exception e){js("window.shelf&&shelf.onError("+q(id)+",'Saved progress was not imported. Nothing was uninstalled. Install the latest game update, then try again.')");}
-        }else if(request==702){js("window.shelf&&shelf.refreshState()");}
-    }
-
 
     @Override
     protected void onCreate(Bundle state) {
@@ -151,6 +114,18 @@ public class MainActivity extends Activity {
         padLayout.setMargins(dp(12), dp(12), dp(12), dp(12));
         controls.addView(directionPad, padLayout);
         root.addView(controls, new FrameLayout.LayoutParams(-1, -1));
+        // Keep the corner controls clear of cutouts and visible system bars on API 35+.
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets safe = insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            } else {
+                view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            }
+            return insets;
+        });
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
@@ -162,6 +137,9 @@ public class MainActivity extends Activity {
         // The adventures are folders of web files on this device. They are only ever fetched from the shelf address
         // built into the app, and every file is checked against the shelf's fingerprint before it is kept.
         s.setAllowFileAccess(true);
+        s.setAllowContentAccess(false);
+        // Gameplay is local. Only PackStore can contact the fixed HTTPS download shelf.
+        s.setBlockNetworkLoads(true);
         s.setAllowFileAccessFromFileURLs(true);
         s.setAllowUniversalAccessFromFileURLs(false);
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
@@ -268,6 +246,7 @@ public class MainActivity extends Activity {
 
     private void handleBack() {
         if (web == null) return;
+        if (!inGame && !SHELF.equals(web.getUrl())) { showShelf(); return; }
         if (inGame) {
             web.evaluateJavascript("(function(){try{return !!(window.ppBack&&window.ppBack());}catch(x){return false;}})()", v -> {
                 if (!"true".equals(v) && inGame) web.post(() -> { if (inGame) showShelf(); });
@@ -279,6 +258,8 @@ public class MainActivity extends Activity {
         }
     }
 
+    // API 33+ uses the registered OnBackInvokedCallback in onCreate; older devices still call this.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Override public void onBackPressed() { handleBack(); }
 
     /** A small text file from inside the app, or null. */
@@ -328,35 +309,11 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
             return result.toString();
         }
-        @JavascriptInterface public String importedGames() {
-            JSONObject data=new JSONObject();for(String id:new String[]{"moonglow","wild-signal","atlas"})try{data.put(id,progress().getBoolean("captured."+id,false));}catch(Exception ignored){}return data.toString();
+        @JavascriptInterface public String importedGames() { return "{}"; }
+        @JavascriptInterface public String nativeGames() { return "{}"; }
+        @JavascriptInterface public void privacy() {
+            runOnUiThread(() -> { if (!inGame) web.loadUrl("file:///android_asset/library/privacy.html"); });
         }
-        @JavascriptInterface public String nativeGames() {
-            JSONObject games = new JSONObject();
-            for (String id : new String[]{"wild-signal", "moonglow", "atlas"}) {
-                try { games.put(id, getPackageManager().getPackageInfo(legacyPackage(id), 0).versionCode); }
-                catch (Exception ignored) { }
-            }
-            return games.toString();
-        }
-        @JavascriptInterface public void playNative(String id) {
-            if (inGame) return;
-            final String pkg = legacyPackage(id);
-            if (pkg == null) return;
-            runOnUiThread(() -> {
-                try {
-                    Intent launch = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
-                    if (launch == null) launch = getPackageManager().getLaunchIntentForPackage(pkg);
-                    if (launch == null) throw new IllegalStateException("Game is not installed");
-                    startActivity(launch);
-                    Log.i(TAG, "launching installed game " + pkg);
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "This game is not installed. Return to the shelf and try again.", Toast.LENGTH_LONG).show();
-                    Log.e(TAG, "Cannot launch " + pkg, e);
-                }
-            });
-        }
-
 
         /** {"free": bytes, "packs": {"moon-rescue": 4}, "builtin": {"paper-peak": 6}, "busy": ["lost-symphony"]}: what was downloaded, what came with the app, and what is still downloading. */
         @JavascriptInterface public String installed() {
@@ -422,7 +379,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void download(final String id, final String path) {
-            if (inGame || !PackStore.okId(id) || cancels.containsKey(id)) return;
+            if (!("packs/" + id + "/").equals(path)) return;
+            if (inGame || !readyGame(id) || cancels.containsKey(id)) return;
             final AtomicBoolean cancel = new AtomicBoolean();
             cancels.put(id, cancel);
             final PackStore.Seed seed = !builtin.containsKey(id) ? null : file -> {
@@ -468,16 +426,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void remove(String id) {
-            if(inGame||!PackStore.okId(id)||cancels.containsKey(id))return;
-            runOnUiThread(() -> importOrRemove(id,"remove"));
+            if(inGame||!readyGame(id)||cancels.containsKey(id))return;
+            runOnUiThread(() -> removeReady(id));
         }
 
         @JavascriptInterface public void play(final String id) {
-            if (inGame || !PackStore.okId(id) || cancels.containsKey(id)) return;
-            runOnUiThread(() -> importOrRemove(id,"play"));
+            if (inGame || !readyGame(id) || cancels.containsKey(id)) return;
+            playReady(id);
         }
         private void playReady(final String id) {
-            if (inGame || !PackStore.okId(id)) return;
+            if (inGame || !readyGame(id)) return;
             restoreId=progress().getBoolean("restore."+id,false)?id:null;
             final int got = store.installedVersion(id), came = builtinVersion(id);
             if (got < 0 && came < 0) return;
@@ -523,7 +481,9 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    @android.annotation.SuppressLint("GestureBackNavigation") // Legacy keys / TV remotes; API 33+ tablet gestures use the callback.
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (Build.VERSION.SDK_INT >= 33 && !television) return super.dispatchKeyEvent(e);
         if (e.getKeyCode() != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             if (e.getRepeatCount() == 0) { backDown = e.getEventTime(); backHeld = false; }

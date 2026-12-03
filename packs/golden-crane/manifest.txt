@@ -1,6 +1,6 @@
 cravan-pack 1
 id golden-crane
-version 4
+version 5
 b92d6e0c3bb52e8762a176f35d935a1faa351e9b 81964 audio/barbara_again.mp3
 0f11875a5d6a611bbad576060a90fadd9828e3aa 175168 audio/barbara_board.mp3
 3ff66e71d1100c244bbd8ac805ae6cb6f660fb10 140896 audio/barbara_bye.mp3
@@ -252,6 +252,12 @@ b889a0fd0cc9dc53f77023e887c71cbd7486dc9b 223652 audio/tally_first.mp3
 874a83a8d4d4227f274a4eb8f0e7a3b65a2b5767 28883 audio/voice_back.mp3
 bcf8b43507fe1f965cb4741f3ec47d8bbd6abfad 46437 audio/voice_halls.mp3
 b1134ead5794615738c1ec024c4e3f3b024db9c0 53124 audio/voice_tube.mp3
+9ca5ef7533ccb739626d5c20d39170fd852d0303 740 fonts/SOURCES.txt
+6c55f2b8f51b1be8622db283021024d0040850b4 223 fonts/fonts.css
+704aaa2e50a4581f5cb249fb01c9055161b190a8 4388 fonts/fredoka-OFL.txt
+071c16b87b55f0ff4a2e5891a3a7647dd61a3635 159184 fonts/fredoka.ttf
+ea1d3dd9f212f4cdc16caa33faa6ebe48860a8c4 4385 fonts/nunito-OFL.txt
+3aff2b496d7aa7ad6fe47df4413e31674533c0b8 276932 fonts/nunito.ttf
 93d970c47a3ff182199277739c6dcea70dc25128 651368 img/map_z1.webp
 a5669b82f84a63f6cd3c8108fed0a09376eceb89 597830 img/map_z2.webp
 264587b33ac5bb8c8b792ea3172c7a9264b4998e 505768 img/map_z3.webp
@@ -377,6 +383,6 @@ b7d25700ccefcc07cf505dd6a26e291013ac8e92 96028 img/port_barbara.webp
 dd6d7d90a1e281e9840c3d03f5246c23a07930d7 108768 img/port_granface.webp
 1c51ff89e21ef32265da0986bafebbf08a210807 75072 img/port_pepper.webp
 49ddcedf6483b780e797af7173c2bb12d75f01d3 95076 img/port_rex.webp
-71d0a234aa48470709ddfab688685882fb739e74 330889 index.html
+e31a55102a3695698f00dc866858f6de1917b86f 330674 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
 10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js

@@ -3,11 +3,15 @@ plugins { id 'com.android.application' }
 // The address of the adventure shelf. The app only ever downloads from here.
 // For the automatic test on an emulator, -Pshelf=http://10.0.2.2:8000/ points it at a test shelf on the build machine instead.
 def shelf = (project.findProperty('shelf') ?: 'https://raw.githubusercontent.com/1navarc/cravan-adventures/main/') as String
+def releaseVersion = new Properties()
+rootProject.file('version.properties').withInputStream { releaseVersion.load(it) }
+def uploadKey = System.getenv('CRAVAN_UPLOAD_KEY')
+def uploadPassword = System.getenv('CRAVAN_UPLOAD_PASSWORD')
 
 android {
     namespace 'com.cravan.adventures'
     compileSdkVersion 'android-37.0'
-    // One fixed signing key for every build, so a new build installs over the old one and keeps the downloaded adventures.
+    // Development updates retain their existing key. Play uploads use a separate, private upload key.
     signingConfigs {
         debug {
             if (project.findProperty('signingKey')) {
@@ -17,16 +21,30 @@ android {
             keyPassword 'android'
             }
         }
+        release {
+            if (uploadKey && uploadPassword) {
+                storeFile file(uploadKey)
+                storePassword uploadPassword
+                keyAlias 'cravan-upload'
+                keyPassword uploadPassword
+            }
+        }
     }
     defaultConfig {
         applicationId 'com.cravan.adventures'
-        minSdk 23
-        targetSdk 34
-        versionCode((project.findProperty('vc') ?: '27') as Integer)
-        versionName '1.1.3-tablet'
+        minSdk releaseVersion.minSdk as Integer
+        targetSdk releaseVersion.targetSdk as Integer
+        versionCode((project.findProperty('vc') ?: releaseVersion.versionCode) as Integer)
+        versionName releaseVersion.versionName
         buildConfigField 'String', 'SHELF_URL', "\"${shelf}\""
         // plain http is only allowed in the emulator test build
         manifestPlaceholders = [cleartext: shelf.startsWith('http://') ? 'true' : 'false']
+    }
+    buildTypes {
+        release {
+            debuggable false
+            signingConfig signingConfigs.release
+        }
     }
     buildFeatures { buildConfig true }
     androidResources { noCompress += ['webp', 'mp3'] }       // the adventure inside the app plays straight from the package
@@ -35,4 +53,13 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     lint { abortOnError true }
+}
+
+tasks.configureEach {
+    if (name == 'preReleaseBuild') {
+        doFirst {
+            if (!uploadKey || !uploadPassword) throw new GradleException('Set CRAVAN_UPLOAD_KEY and CRAVAN_UPLOAD_PASSWORD to build a signed release.')
+            if (shelf != 'https://raw.githubusercontent.com/1navarc/cravan-adventures/main/') throw new GradleException('Release downloads must use the production HTTPS shelf.')
+        }
+    }
 }

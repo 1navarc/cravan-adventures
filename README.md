@@ -24,7 +24,7 @@ Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is c
 
 ## Android build
 
-Package: `com.cravan.adventures`, version code 27, version `1.1.3-tablet`. Minimum Android API 23; target API 34. The app uses the platform WebView and has no third-party Android dependencies. Keep Android System WebView up to date.
+Current source: `com.cravan.adventures`, version code 28, version `1.2.0`. Minimum Android API 23; target API 36. The older linked Galaxy download above remains the development release until replaced. The app uses the platform WebView and has no third-party Android dependencies. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
@@ -75,3 +75,15 @@ The preview at `http://127.0.0.1:8766/library` uses a storage test double. It is
 Installation, library display, directional-pad taps/holds/slides, Map and Exit, and scrolling in both directions were verified on a physical Galaxy tablet. A recording of Paper Peak reproduced the map-layer flash before the fix and showed stable layers after it. Further physical-device testing is still needed for WebView audio, Android Back/gesture navigation, background lifecycle, and any import from separately installed legacy games. Opening scenes and tablet controls were checked for all seven games in a browser, including solving an Atlas puzzle at 1024×600. Full game walkthroughs were not performed.
 
 © Cravan Adventures. Published for downloading and playing; no license to redistribute or resell is granted.
+
+## Preparing a Play release
+
+The pinned Gradle wrapper builds the production Android App Bundle. Set `JAVA_HOME`, `ANDROID_HOME`, `CRAVAN_UPLOAD_KEY` (an absolute private keystore path), and `CRAVAN_UPLOAD_PASSWORD` through your local secrets environment, then run `python3 tools/build-play-release.py --output-dir /absolute/private-output-directory`. The keystore alias must be `cravan-upload`. Never commit the key or password. Release builds reject alternate shelf URLs and disable app/WebView debugging. `android/version.properties` is shared by Gradle and the direct SDK builder.
+
+Use Play App Signing when creating the new Play app. The upload key is separate from the previous Galaxy development key. The Play-signed app cannot necessarily update a manually installed development build; preserve saves before any signing transition. Do not uninstall a testing copy merely to get past a signature mismatch.
+
+For a device-only QA update that preserves the existing development signature, `tools/build-apk.py --release-mode` disables debugging while signing with the explicitly supplied development key. This is not the Play submission artifact.
+
+The app includes an offline Privacy & support page with the operator details from https://www.cravan.com/privacy. Its Adventures-specific public URL, hosting/data-safety review, exact age bands, content rating, asset rights, listing images and Play testing/account requirements must still be completed before production submission. No Play upload has been performed by building these artifacts.
+
+Ready game packs now include Fredoka and Nunito fonts with their SIL Open Font License files, so gameplay no longer contacts Google Fonts. Golden Crane pack 5, Moon Rescue pack 7 and Paper Peak pack 9 retain the same save locations.

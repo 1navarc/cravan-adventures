@@ -1,0 +1,4 @@
+# Normalize the generated Windows launcher in Git, preserving CRLF on checkout.
+android/gradlew.bat text eol=crlf
+# Preserve upstream font license bytes so their recorded hashes remain reproducible.
+packs/*/files/fonts/*-OFL.txt -text whitespace=-blank-at-eol

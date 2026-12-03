@@ -1,6 +1,6 @@
 cravan-pack 1
 id paper-peak
-version 8
+version 9
 2bd453807adce4f440095619c4358c0f60b0ba74 89893 audio/biggs_after.mp3
 8cafa552dec3c2c6a507b34c17d2b2adba31c9fc 156349 audio/biggs_first.mp3
 423e716aa55e887b45b80b718a57224a9ee43a02 170560 audio/biggs_give.mp3
@@ -167,6 +167,12 @@ b0c0dec7ae6a97a41227ee087c0dec7fe02ad5cc 97417 audio/stilts_after.mp3
 1f4d414ebbd6b6949b7d09009dbd546d85c57a1d 147572 audio/yolanda_give.mp3
 91edcb538ebeca8adf5288fa156305e374ba60db 129600 audio/yolanda_return_1.mp3
 053467fbcd9c2462dcf21ab9c8473b3339067f6f 93655 audio/yolanda_return_2.mp3
+9ca5ef7533ccb739626d5c20d39170fd852d0303 740 fonts/SOURCES.txt
+6c55f2b8f51b1be8622db283021024d0040850b4 223 fonts/fonts.css
+704aaa2e50a4581f5cb249fb01c9055161b190a8 4388 fonts/fredoka-OFL.txt
+071c16b87b55f0ff4a2e5891a3a7647dd61a3635 159184 fonts/fredoka.ttf
+ea1d3dd9f212f4cdc16caa33faa6ebe48860a8c4 4385 fonts/nunito-OFL.txt
+3aff2b496d7aa7ad6fe47df4413e31674533c0b8 276932 fonts/nunito.ttf
 a43ebeba076399ad4c067fc4ebd994e0a6251b5d 549708 img/map_z1.webp
 d21300369303aeeeead60b0507bbb7a03f9769f3 637972 img/map_z2.webp
 cde389e0d8e7b459871b610073695369d04ada2f 504574 img/map_z3.webp
@@ -287,6 +293,6 @@ e3532e85179cd10b745fafb275814b9b3cc744ee 216316 img/p89.webp
 f5979aba99badc4bcee68e27f51c62dc03fb16ab 346534 img/p97.webp
 40296131d104158bc3ff033db9ed0fbdbe946fc1 219606 img/p98.webp
 08b4b631ba01fe2549fc72f30bcc2b667deb2ef6 241972 img/p99.webp
-9dc27ff76a39520a92d61d78167e342b2bd2ba28 182195 index.html
+24f33987f3f8809f217ecd8415d71cf87304f43d 181980 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
 10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js

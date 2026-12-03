@@ -104,6 +104,7 @@
     if(b.id==='keep')closeDialog(false);else if(b.id==='remove')closeDialog(true);
     else if(dialog)return;
     else if(b.id==='refresh'){$('connection').textContent='Checking for updates…';b.disabled=true;app.refresh();}
+    else if(b.id==='privacy'){if(typeof app.privacy==='function')app.privacy();else location.href='privacy.html';}
     else if(b.id==='all'||b.id==='downloaded'){filter=b.id;render();}
     else if(b.dataset.action)act(b.dataset.id,b.dataset.action);
   });
