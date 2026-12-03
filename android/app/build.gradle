@@ -7,18 +7,26 @@ def releaseVersion = new Properties()
 rootProject.file('version.properties').withInputStream { releaseVersion.load(it) }
 def uploadKey = System.getenv('CRAVAN_UPLOAD_KEY')
 def uploadPassword = System.getenv('CRAVAN_UPLOAD_PASSWORD')
+def playPublicKey = (System.getenv('CRAVAN_PLAY_PUBLIC_KEY') ?: '').replaceAll('\\s', '')
+if (playPublicKey && !(playPublicKey ==~ /[A-Za-z0-9+\/=]+/)) throw new GradleException('CRAVAN_PLAY_PUBLIC_KEY must be the Base64 licensing public key from Play Console.')
+if (playPublicKey) {
+    try {
+        java.security.KeyFactory.getInstance('RSA').generatePublic(new java.security.spec.X509EncodedKeySpec(java.util.Base64.decoder.decode(playPublicKey)))
+    } catch (Exception invalid) { throw new GradleException('CRAVAN_PLAY_PUBLIC_KEY is not a valid RSA public key.') }
+}
 
 android {
     namespace 'com.cravan.adventures'
     compileSdkVersion 'android-37.0'
+    buildToolsVersion '36.0.0'
     // Development updates retain their existing key. Play uploads use a separate, private upload key.
     signingConfigs {
         debug {
             if (project.findProperty('signingKey')) {
             storeFile file(project.property('signingKey'))
-            storePassword 'android'
-            keyAlias 'paperpeak'
-            keyPassword 'android'
+            storePassword System.getenv('CRAVAN_KEY_PASSWORD') ?: 'android'
+            keyAlias project.findProperty('signingAlias') ?: 'paperpeak'
+            keyPassword System.getenv('CRAVAN_KEY_PASSWORD') ?: 'android'
             }
         }
         release {
@@ -37,6 +45,7 @@ android {
         versionCode((project.findProperty('vc') ?: releaseVersion.versionCode) as Integer)
         versionName releaseVersion.versionName
         buildConfigField 'String', 'SHELF_URL', "\"${shelf}\""
+        buildConfigField 'String', 'PLAY_PUBLIC_KEY', "\"${playPublicKey}\""
         // plain http is only allowed in the emulator test build
         manifestPlaceholders = [cleartext: shelf.startsWith('http://') ? 'true' : 'false']
     }
@@ -44,6 +53,12 @@ android {
         release {
             debuggable false
             signingConfig signingConfigs.release
+        }
+        qa {
+            initWith debug
+            debuggable false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['debug']
         }
     }
     buildFeatures { buildConfig true }
@@ -55,10 +70,13 @@ android {
     lint { abortOnError true }
 }
 
+dependencies { implementation 'com.android.billingclient:billing:9.1.0' }
+
 tasks.configureEach {
     if (name == 'preReleaseBuild') {
         doFirst {
             if (!uploadKey || !uploadPassword) throw new GradleException('Set CRAVAN_UPLOAD_KEY and CRAVAN_UPLOAD_PASSWORD to build a signed release.')
+            if (!playPublicKey) throw new GradleException('Set CRAVAN_PLAY_PUBLIC_KEY from this app\'s Play Console licensing page. Use assembleQa for an unconfigured device preview.')
             if (shelf != 'https://raw.githubusercontent.com/1navarc/cravan-adventures/main/') throw new GradleException('Release downloads must use the production HTTPS shelf.')
         }
     }

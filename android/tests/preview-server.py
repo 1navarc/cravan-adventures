@@ -25,7 +25,11 @@ class Preview(SimpleHTTPRequestHandler):
   if url.path=='/library':
    html=(ROOT/'android/app/src/main/assets/library/index.html').read_text()
    fixture='''window.fixtureInstalled={};window.CravanApp={device:()=>"tablet",base:()=>"/",cached:()=>JSON.stringify(CATALOG),installed:()=>JSON.stringify({packs:fixtureInstalled,busy:[],free:8e9}),transfers:()=>"{}",nativeGames:()=>"{}",importedGames:()=>"{}",coverUrl:id=>"/packs/"+id+"/cover.jpg",refresh:()=>setTimeout(()=>shelf.onCatalog(CATALOG,true),0),play:id=>location.href="/tablet?game="+id,download:id=>{fixtureInstalled[id]=CATALOG.packs.find(p=>p.id===id).version;shelf.onDone(id,fixtureInstalled[id]);},remove:id=>{delete fixtureInstalled[id];setTimeout(()=>shelf.refreshState(),0)},cancel:()=>{},exit:()=>{}};'''.replace('CATALOG',json.dumps(CAT))
+   mode=parse_qs(url.query).get('billing',['owned'])[0]
+   bill={'configured':mode!='unconfigured','message':'TEST PREVIEW — no real purchases or charges.','games':{id:{'owned':mode=='owned','pending':mode=='pending','available':mode not in ['pending','unconfigured'],'price':'$1.00' if mode!='unconfigured' else ''} for id in ['moon-rescue','paper-peak']}}
+   fixture+='window.fixtureBilling='+json.dumps(bill)+';CravanApp.billing=()=>JSON.stringify(fixtureBilling);CravanApp.buy=id=>{window.fixtureLastPurchase=id;fixtureBilling.message="TEST ONLY: Google Play checkout requested for "+id+". No charge was made.";shelf.refreshState();};CravanApp.restorePurchases=()=>{fixtureBilling.message="TEST ONLY: purchase restore requested. No Google account was contacted.";shelf.refreshState();};'
    html=html.replace('<head>','<head><base href="/android/app/src/main/assets/library/"><script>'+fixture+'</script>')
+   html=html.replace('<body>','<body><aside style="padding:8px 20px;background:#f3d689;color:#14201b;font:700 14px system-ui">Developer preview — simulated storage and billing; no payments</aside>')
    self.send(html);return
   if url.path.startswith('/tablet-pack/'):
    parts=url.path.split('/');game=parts[2]

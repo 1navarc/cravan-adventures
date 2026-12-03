@@ -12,7 +12,10 @@
       "files": 385,
       "path": "packs/golden-crane/",
       "levels": 5,
-      "pages": 100
+      "pages": 100,
+      "access": {
+        "type": "free"
+      }
     },
     {
       "id": "moon-rescue",
@@ -24,7 +27,13 @@
       "files": 319,
       "path": "packs/moon-rescue/",
       "levels": 5,
-      "pages": 100
+      "pages": 100,
+      "access": {
+        "type": "non_consumable",
+        "productId": "moon_rescue_unlock",
+        "plannedCurrency": "USD",
+        "plannedPriceMicros": 1000000
+      }
     },
     {
       "id": "paper-peak",
@@ -36,7 +45,13 @@
       "files": 295,
       "path": "packs/paper-peak/",
       "levels": 5,
-      "pages": 100
+      "pages": 100,
+      "access": {
+        "type": "non_consumable",
+        "productId": "paper_peak_unlock",
+        "plannedCurrency": "USD",
+        "plannedPriceMicros": 1000000
+      }
     }
   ]
 }

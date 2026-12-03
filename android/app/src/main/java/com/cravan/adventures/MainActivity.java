@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
     private DirectionPad directionPad;
     private boolean television;
     private PackStore store;
+    private GameBilling billing;
     private volatile boolean inGame;
     private final ExecutorService downloads = Executors.newSingleThreadExecutor();   // one adventure at a time; the rest wait their turn
     private final ExecutorService small = Executors.newSingleThreadExecutor();
@@ -185,6 +186,7 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Shelf(), "CravanApp");
         web.addJavascriptInterface(new Game(), "PaperPeakApp");      // the name the adventures already call when they end
+        billing = new GameBilling(this, () -> js("window.shelf&&shelf.refreshState()"));
         showShelf();
     }
 
@@ -292,6 +294,13 @@ public class MainActivity extends Activity {
 
     /** What the shelf page can ask the app to do. None of it works while an adventure is on screen. */
     public class Shelf {
+        @JavascriptInterface public String billing() { return billing == null ? "{}" : billing.state(); }
+        @JavascriptInterface public void buy(String id) {
+            runOnUiThread(() -> { if (!inGame && billing != null) billing.buy(id); });
+        }
+        @JavascriptInterface public void restorePurchases() {
+            runOnUiThread(() -> { if (!inGame && billing != null) billing.refresh(true); });
+        }
         @JavascriptInterface public String base() { return BuildConfig.SHELF_URL; }
         @JavascriptInterface public String device() { return television ? "tv" : "tablet"; }
         @JavascriptInterface public String cached() {
@@ -381,6 +390,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void download(final String id, final String path) {
             if (!("packs/" + id + "/").equals(path)) return;
             if (inGame || !readyGame(id) || cancels.containsKey(id)) return;
+            if (billing == null || !billing.owns(id)) {
+                js("window.shelf&&shelf.onError(" + q(id) + ",'Unlock this game through Google Play before downloading, or restore a previous purchase.')");
+                return;
+            }
             final AtomicBoolean cancel = new AtomicBoolean();
             cancels.put(id, cancel);
             final PackStore.Seed seed = !builtin.containsKey(id) ? null : file -> {
@@ -391,6 +404,7 @@ public class MainActivity extends Activity {
                 final long[] told = {0};
                 try {
                     if (cancel.get()) throw new PackStore.Cancelled();
+                    if (!billing.owns(id)) throw new IllegalStateException("Purchase no longer available");
                     int v = store.install(id, path, (done, total) -> {
                         transferProgress.put(id, new long[]{done, total});
                         long now = System.currentTimeMillis();
@@ -432,6 +446,10 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void play(final String id) {
             if (inGame || !readyGame(id) || cancels.containsKey(id)) return;
+            if (billing == null || !billing.owns(id)) {
+                js("window.shelf&&shelf.onError(" + q(id) + ",'Unlock this game or restore your Google Play purchase to play.')");
+                return;
+            }
             playReady(id);
         }
         private void playReady(final String id) {
@@ -501,6 +519,6 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() { directionPad.stop(); super.onPause(); web.onPause(); web.evaluateJavascript("document.querySelectorAll('audio').forEach(function(a){a.pause();})", null); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); hideBars(); if(!inGame)js("window.shelf&&shelf.refreshState()"); }
-    @Override protected void onDestroy() { for (AtomicBoolean c : cancels.values()) c.set(true); downloads.shutdownNow(); small.shutdownNow(); web.destroy(); web = null; super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); hideBars(); if (billing != null) billing.refresh(false); if(!inGame)js("window.shelf&&shelf.refreshState()"); }
+    @Override protected void onDestroy() { if (billing != null) billing.close(); for (AtomicBoolean c : cancels.values()) c.set(true); downloads.shutdownNow(); small.shutdownNow(); web.destroy(); web = null; super.onDestroy(); }
 }
