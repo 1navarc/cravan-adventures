@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const root=new URL('../app/src/main/assets/library/',import.meta.url);
 const catalog=JSON.parse(fs.readFileSync(new URL('catalog.json',root),'utf8'));
-function fixture({online=true,installed={'golden-crane':3},busy={},setup={started:true},cached=catalog}={}) {
-  const w=new Window({url:'http://localhost/'}),calls={played:[],removed:[],downloads:[],cancelled:[]};
+function fixture({online=true,installed={'golden-crane':3},busy={},setup={started:true},cached=catalog,entitlements={configured:true,message:"Purchases ready",games:{"moon-rescue":{owned:true},"paper-peak":{owned:true}}}}={}) {
+  const w=new Window({url:'http://localhost/'}),calls={played:[],removed:[],downloads:[],cancelled:[],purchases:[],restored:0};
   const native={};
-  w.CravanApp={device:()=>'tablet',base:()=>'',coverUrl:()=>'',cached:()=>JSON.stringify(cached),
+  w.CravanApp={billing:()=>JSON.stringify(entitlements),buy:id=>calls.purchases.push(id),restorePurchases:()=>{calls.restored++;},device:()=>'tablet',base:()=>'',coverUrl:()=>'',cached:()=>JSON.stringify(cached),
     installed:()=>JSON.stringify({packs:installed,busy:Object.keys(busy),free:2e9}),transfers:()=>JSON.stringify(busy),nativeGames:()=>JSON.stringify(native),importedGames:()=>'{}',
     refresh:()=>w.shelf.onCatalog(catalog,online),play:id=>calls.played.push(id),playNative:id=>calls.played.push(id),
     downloadDefault:()=>{if(setup.started)return;setup.started=true;if(installed['golden-crane']!=null||busy['golden-crane'])return;calls.downloads.push('golden-crane');busy['golden-crane']={done:0,total:0};},
@@ -18,7 +18,7 @@ function fixture({online=true,installed={'golden-crane':3},busy={},setup={starte
   w.eval(fs.readFileSync(new URL('rating.js',root),'utf8'));
   w.eval(fs.readFileSync(new URL('library.js',root),'utf8'));
   const button=(id,action)=>w.document.querySelector(`[data-id="${id}"][data-action="${action}"]`);
-  return {w,calls,installed,busy,native,button,close:()=>{w.happyDOM.abort();w.close();}};
+  return {w,calls,installed,busy,native,button,entitlements,close:()=>{w.happyDOM.abort();w.close();}};
 }
 test('only the three ready adventures have individual controls',()=>{
  const f=fixture();assert.equal(f.w.document.querySelectorAll('.card').length,3);
@@ -83,4 +83,44 @@ test('invalid remote catalog cannot inject markup or change pack paths',()=>{
  bad.packs[1].path='../escape/';f.w.shelf.onCatalog(bad,true);
  assert.equal(f.w.document.querySelector('#title-golden-crane img'),null);assert.equal(f.w.document.querySelector('[data-game="moon-rescue"]'),null);
  f.w.shelf.onCatalog('not json',true);assert(f.button('paper-peak','download').disabled);f.close();
+});
+
+function unowned(options={}) {
+ return {configured:true,message:'Choose a game',games:{'moon-rescue':{owned:false,available:true,price:'$1.00'},'paper-peak':{owned:false,available:true,price:'$1.00'},...options}};
+}
+test('Golden Crane is free while paid games show an unlock, not a download',()=>{
+ const f=fixture({installed:{},entitlements:unowned()});
+ assert(f.button('golden-crane','download'));assert.equal(f.button('moon-rescue','download'),null);
+ assert.match(f.button('moon-rescue','buy').textContent,/\$1\.00/);
+ f.button('moon-rescue','buy').click();assert.deepEqual(f.calls.purchases,['moon-rescue']);assert.deepEqual(f.calls.downloads,[]);f.close();
+});
+test('payment completion unlocks download and remove/redownload never buys again',()=>{
+ const f=fixture({installed:{},entitlements:unowned()});f.button('paper-peak','buy').click();
+ f.entitlements.games['paper-peak'].owned=true;f.w.shelf.refreshState();
+ assert.equal(f.button('paper-peak','buy'),null);f.button('paper-peak','download').click();
+ delete f.busy['paper-peak'];f.installed['paper-peak']=9;f.w.shelf.onDone('paper-peak',9);
+ f.button('paper-peak','remove').click();assert.match(f.w.document.getElementById('dialog-text').textContent,/no extra charge/);f.w.document.getElementById('remove').click();
+ f.button('paper-peak','download').click();assert.deepEqual(f.calls.purchases,['paper-peak']);assert.deepEqual(f.calls.downloads,['paper-peak','paper-peak']);f.close();
+});
+test('pending payments cannot buy, download, or play already-present files',()=>{
+ const f=fixture({installed:{'moon-rescue':7},entitlements:unowned({'moon-rescue':{pending:true,owned:false,available:true,price:'$1.00'}})});
+ assert(f.button('moon-rescue','pending').disabled);assert.equal(f.button('moon-rescue','play'),null);assert.equal(f.button('moon-rescue','download'),null);assert.equal(f.button('moon-rescue','buy'),null);f.close();
+});
+test('unconfigured or missing billing fails closed for paid games and leaves Golden Crane free',()=>{
+ const f=fixture({entitlements:{configured:false,games:{}}});assert(f.button('moon-rescue','unavailable').disabled);assert(f.button('golden-crane','play'));
+ delete f.w.CravanApp.billing;f.w.shelf.refreshState();assert(f.button('paper-peak','unavailable').disabled);assert.equal(f.button('moon-rescue','download'),null);f.close();
+});
+test('restore is explicit, offline owned games play, and revoked access stops play/download',()=>{
+ const f=fixture({online:false,installed:{'paper-peak':9}});f.button('paper-peak','play').click();assert.deepEqual(f.calls.played,['paper-peak']);
+ f.w.document.getElementById('restore-purchases').click();assert.equal(f.calls.restored,1);
+ f.entitlements.games['paper-peak']={owned:false,available:false};f.w.shelf.refreshState();assert.equal(f.button('paper-peak','play'),null);assert.equal(f.button('paper-peak','download'),null);assert(f.button('paper-peak','remove'));f.close();
+});
+test('localized Play prices are escaped and used instead of the planned USD price',()=>{
+ const f=fixture({entitlements:unowned({'paper-peak':{owned:false,available:true,price:'€1,09 <img>'}})});
+ assert.equal(f.button('paper-peak','buy').textContent,'Unlock · €1,09 <img>');assert.equal(f.button('paper-peak','buy').querySelector('img'),null);f.close();
+});
+
+test('an expired unacknowledged receipt requires restoration before play',()=>{
+ const f=fixture({installed:{'moon-rescue':7},entitlements:unowned({'moon-rescue':{owned:true,expiresAt:Date.now()-1,available:true,price:'$1.00'}})});
+ assert.equal(f.button('moon-rescue','play'),null);assert.equal(f.button('moon-rescue','download'),null);assert.equal(f.button('moon-rescue','buy'),null);f.close();
 });

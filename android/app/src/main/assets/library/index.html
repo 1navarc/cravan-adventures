@@ -12,12 +12,12 @@
   <button id="refresh" class="quiet" data-focus="refresh">Refresh library</button>
 </header>
 <main>
-  <section class="intro"><div><h2>Your next adventure awaits.</h2><p>Golden Crane downloads automatically on your first connection. Add Moon Rescue or Paper Peak anytime.</p></div><p id="storage" class="storage"></p></section>
+  <section class="intro"><div><h2>Your next adventure awaits.</h2><p>Golden Crane is free and downloads on your first connection. Unlock each extra game once; re-download it for free.</p><p id="billing-status" role="status"></p></div><p id="storage" class="storage"></p></section>
   <nav class="filters" aria-label="Show games"><button id="all" aria-pressed="true" data-focus="all">All adventures <span id="all-count"></span></button><button id="downloaded" aria-pressed="false" data-focus="downloaded">On this device <span id="downloaded-count"></span></button><span id="connection" role="status">Checking for updates…</span></nav>
   <section id="games" class="games" aria-label="Adventure library"></section>
   <p id="empty" hidden>No games downloaded yet. Choose All adventures to find your first world.</p>
 </main>
-<footer><span>Remove a game anytime. Your progress and ratings stay on this device.</span><button id="privacy" class="quiet" data-focus="privacy">Privacy &amp; support</button><span id="hint">Tap a game to begin</span></footer>
+<footer><span>Remove a game anytime. Your progress stays on this device. Purchased games can be restored with the same Google Play account.</span><button id="restore-purchases" class="quiet" data-focus="restore-purchases">Restore purchases</button><button id="privacy" class="quiet" data-focus="privacy">Privacy &amp; support</button><span id="hint">Tap a game to begin</span></footer>
 <div id="veil" class="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-text" class="dialog"><span class="eyebrow">MAKE ROOM FOR MORE</span><h2 id="dialog-title"></h2><p id="dialog-text"></p><div class="dialog-actions"><button id="keep" class="primary">Keep game</button><button id="remove" class="danger">Remove game</button></div></section></div>
 <script src="rating.js"></script>
 <script src="library.js"></script>

@@ -1,20 +1,20 @@
 # Cravan Adventures
 
-The main Cravan Adventures Android app currently offers three ready games. Golden Crane downloads automatically on the first online library visit; Moon Rescue and Paper Peak are optional downloads. Installed games work offline. Cancelling, removing, or finishing the starter download prevents future automatic attempts; it can still be downloaded manually. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
+The main Cravan Adventures Android app currently offers three ready games. Golden Crane downloads automatically on the first online library visit; Moon Rescue and Paper Peak are planned US$1 one-time Google Play unlocks, with free re-downloads. Billing must be configured in Play Console before sales are available. Installed games work offline. Cancelling, removing, or finishing the starter download prevents future automatic attempts; it can still be downloaded manually. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
 
 ## Download for Galaxy tablets
 
 **[Download the Galaxy APK · 5.6 MB](https://github.com/1navarc/cravan-adventures/releases/download/v1.1.3-tablet/Cravan-Adventures-Galaxy.apk)** · [Release details and installation instructions](https://github.com/1navarc/cravan-adventures/releases/tag/v1.1.3-tablet)
 
-Open the APK on your Galaxy and follow Android's installation prompts. Then open **Cravan Adventures**, let Golden Crane finish downloading, and tap **Play**. This is version 1.1.3-tablet (build 27), a signed development build installed and opened on a Samsung Galaxy Tab S7+ (SM-T970). Drag a finger left or right across the map to move it. Map scrolling keeps the artwork and masks together to avoid flicker on Galaxy WebView, and the arrows continue from the dragged position. Download buttons show each game’s size before downloading; updates and resumed downloads show the maximum remaining transfer size.
+Open the APK on your Galaxy and follow Android's installation prompts. Then open **Cravan Adventures**, let Golden Crane finish downloading, and tap **Play**. This older preview does not charge for games; the paid unlocks are being prepared for the Play launch. This is version 1.1.3-tablet (build 27), a signed development build installed and opened on a Samsung Galaxy Tab S7+ (SM-T970). Drag a finger left or right across the map to move it. Map scrolling keeps the artwork and masks together to avoid flicker on Galaxy WebView, and the arrows continue from the dragged position. Download buttons show each game’s size before downloading; updates and resumed downloads show the maximum remaining transfer size.
 
 The Android app is in `android/`. It supports touch on tablets (including Samsung Galaxy tablets) and remote navigation on Android TV. Tablet games use a compact directional pad in the bottom-right corner: tap or hold an arrow to move, slide to change direction, and tap the central OK button to interact. Paper Trail map and exit icons sit in the bottom-left corner, alongside each game’s own touch interactions. The map icon opens the current adventure’s map when available; Exit returns to the library. Games use landscape presentation; the library also adapts to smaller and portrait windows.
 
 ## Games
 
 - The Temple of the Golden Crane — automatic starter download (70 MB)
-- Moon Rescue — optional download (65 MB)
-- Paper Peak — optional download (65 MB)
+- Moon Rescue — US$1 one-time unlock; optional download (65 MB)
+- Paper Peak — US$1 one-time unlock; optional download (65 MB)
 
 The library lists only these three games, including when an older seven-game catalog is cached on the device.
 
@@ -24,7 +24,7 @@ Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is c
 
 ## Android build
 
-Current source: `com.cravan.adventures`, version code 28, version `1.2.0`. Minimum Android API 23; target API 36. The older linked Galaxy download above remains the development release until replaced. The app uses the platform WebView and has no third-party Android dependencies. Keep Android System WebView up to date.
+Current source: `com.cravan.adventures`, version code 29, version `1.3.0`. Minimum Android API 23; target API 36. The older linked Galaxy download above remains the development release until replaced. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
@@ -36,7 +36,7 @@ python3 tools/build-apk.py --work /path/to/scratch/build \
   --output /path/to/Cravan-Adventures.apk --key /private/path/to/key.jks
 ```
 
-This creates a signed **development APK** for sideload testing using official SDK tools. The signing key is not included. To update an existing installation while keeping its app data, use the same key. The Gradle project can also be opened in Android Studio; it uses AGP 9.5.1. Pass `-PsigningKey=/private/path/to/key.jks` for the existing development key. A Play Store release, release signing setup, and target-SDK modernization are separate work.
+This creates a signed **development APK** for sideload testing using the Gradle wrapper and official SDK tools. The signing key is not included. To update an existing installation while keeping its app data, use the same key. The Gradle project can also be opened in Android Studio; it uses AGP 9.5.1. Pass `-PsigningKey=/private/path/to/key.jks` for the existing development key. Play billing products and the app licensing public key must be configured before purchases can be tested through Play.
 
 ## Checks
 
@@ -78,7 +78,7 @@ Installation, library display, directional-pad taps/holds/slides, Map and Exit, 
 
 ## Preparing a Play release
 
-The pinned Gradle wrapper builds the production Android App Bundle. Set `JAVA_HOME`, `ANDROID_HOME`, `CRAVAN_UPLOAD_KEY` (an absolute private keystore path), and `CRAVAN_UPLOAD_PASSWORD` through your local secrets environment, then run `python3 tools/build-play-release.py --output-dir /absolute/private-output-directory`. The keystore alias must be `cravan-upload`. Never commit the key or password. Release builds reject alternate shelf URLs and disable app/WebView debugging. `android/version.properties` is shared by Gradle and the direct SDK builder.
+See [Play billing setup](android/PLAY-BILLING-SETUP.md) for the approved pricing, product IDs, release configuration and payment test checklist. The pinned Gradle wrapper builds the production Android App Bundle. Set `JAVA_HOME`, `ANDROID_HOME`, `CRAVAN_UPLOAD_KEY` (an absolute private keystore path), `CRAVAN_UPLOAD_PASSWORD`, and `CRAVAN_PLAY_PUBLIC_KEY` through your local build environment, then run `python3 tools/build-play-release.py --output-dir /absolute/private-output-directory`. The keystore alias must be `cravan-upload`. Never commit the key or password. Release builds reject alternate shelf URLs and disable app/WebView debugging. `android/version.properties` is shared by Gradle and the Gradle-backed APK builder.
 
 Use Play App Signing when creating the new Play app. The upload key is separate from the previous Galaxy development key. The Play-signed app cannot necessarily update a manually installed development build; preserve saves before any signing transition. Do not uninstall a testing copy merely to get past a signature mismatch.
 

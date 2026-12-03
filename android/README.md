@@ -8,4 +8,4 @@ The three-game release does not inspect or uninstall other apps. Removing a game
 
 Tablet control bar: Library returns immediately to the game list. Menu uses the game's Back behavior. Arrows and OK provide controls for directional movement, dialogue, menus, and puzzles. Android TV keeps remote navigation and long-press Back to return to the library.
 
-Downloads run while the app process is alive; completed files are reusable after interruption. Keeping the app open is recommended during large downloads. No account, analytics, or cloud-save service is involved.
+Downloads run while the app process is alive; completed files are reusable after interruption. Keeping the app open is recommended during large downloads. No Cravan account, analytics or cloud saves are involved. Google Play handles the optional one-time game purchases and restores them using the buying Play account. See [billing setup](PLAY-BILLING-SETUP.md).

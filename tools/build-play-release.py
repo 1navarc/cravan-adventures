@@ -12,7 +12,7 @@ parser.add_argument('--output-dir', required=True)
 parser.add_argument('--gradle', help='Optional installed Gradle executable; otherwise use the pinned wrapper')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
-for name in ('CRAVAN_UPLOAD_KEY', 'CRAVAN_UPLOAD_PASSWORD', 'ANDROID_HOME', 'JAVA_HOME'):
+for name in ('CRAVAN_UPLOAD_KEY', 'CRAVAN_UPLOAD_PASSWORD', 'CRAVAN_PLAY_PUBLIC_KEY', 'ANDROID_HOME', 'JAVA_HOME'):
     if not os.environ.get(name):
         parser.error('Set ' + name + ' before building; never commit signing credentials.')
 subprocess.run([args.gradle or str(root / 'android/gradlew'), '--no-daemon', '--no-watch-fs',

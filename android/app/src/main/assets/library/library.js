@@ -5,12 +5,24 @@
   const states = new Map();
   const available = ['golden-crane', 'moon-rescue', 'paper-peak'];
   let packs = [], native = {}, imported = {}, online = false, filter = 'all', dialog = null, previousFocus = '';
+  let billing = {configured:false,games:{}};
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const size = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.max(0, Math.ceil(n / 1048576)) + ' MB';
   const state = id => { if (!states.has(id)) states.set(id, {have:-1,busy:false,done:0,total:0,error:'',cancelled:false}); return states.get(id); };
   const pack = id => packs.find(p => p.id === id);
+  const access = id => {
+    if(id==='golden-crane')return {owned:true,free:true};
+    const a=billing.games?.[id]||{owned:false,available:false};
+    return a.owned&&a.expiresAt!=null&&a.expiresAt<=Date.now()?{...a,owned:false,available:false}:a;
+  };
+  function priceLine(id) {
+    const a=access(id);
+    return a.free?'Free starter game':a.owned?'Purchased · Re-downloads are free':a.pending?'Purchase pending · Awaiting Google Play confirmation':a.price?a.price+' one-time · Free re-downloads':billing.configured?'One-time unlock · Price unavailable':'US$1.00 one-time · Coming soon';
+  }
   function focusSaved(key) { const b = [...document.querySelectorAll('[data-focus]')].find(x => x.dataset.focus === key); if (b && !b.disabled) b.focus({preventScroll:true}); }
   function pull() {
+    try { billing=typeof app.billing==='function'?JSON.parse(app.billing()):{configured:false,games:{}}; } catch(e) { billing={configured:false,games:{}}; }
+    $('billing-status').textContent=billing.message||'Golden Crane is free. Moon Rescue and Paper Peak will each be a one-time US$1 purchase.';
     try {
       const data = JSON.parse(app.installed()), transfers = JSON.parse(app.transfers());
       native = JSON.parse(app.nativeGames()); imported = JSON.parse(app.importedGames());
@@ -21,6 +33,12 @@
   function actions(p) {
     const s=state(p.id), result=[];
     if(s.busy) return [['cancel','Cancel download']];
+    const a=access(p.id);
+    if(!a.owned) {
+      result.push(a.pending?['pending','Awaiting purchase confirmation']:a.available&&a.price?['buy','Unlock · '+a.price]:['unavailable',billing.configured?'Purchases unavailable':'Coming soon · US$1.00']);
+      if(s.have>=0)result.push(['remove','Remove']);
+      return result;
+    }
     if(s.have>=0) result.push(['play','Play']);
     else if(native[p.id]!=null&&!imported[p.id]) result.push(['native','Play installed']);
     if(s.have<0||p.version>s.have) {
@@ -32,7 +50,7 @@
     result.push(['rate',window.CravanRating.read(p.id)?window.CravanRating.read(p.id)+' ★':'☆']);
     return result;
   }
-  function badge(p) { const s=state(p.id); return s.busy?'Downloading':s.have>=0?(p.version>s.have?'Update available':'Ready to play'):native[p.id]!=null?'Installed separately':size(p.bytes)+' download'; }
+  function badge(p) { const s=state(p.id); return s.busy?'Downloading':!access(p.id).owned?(access(p.id).pending?'Purchase pending':size(p.bytes)+' · Unlock to play'):s.have>=0?(p.version>s.have?'Update available':'Ready to play'):native[p.id]!=null?'Installed separately':size(p.bytes)+' download'; }
   function render() {
     const focus=document.activeElement?.dataset.focus;
     $('all-count').textContent=packs.length;
@@ -42,7 +60,7 @@
     $('empty').hidden=shown.length>0;
     $('games').innerHTML=shown.map(p=>{
       const s=state(p.id); let art='covers/'+p.id+'.jpg'; try { art=app.coverUrl(p.id)||art; } catch(e) {}
-      return '<article class="card" data-game="'+p.id+'" aria-labelledby="title-'+p.id+'"><div class="art"><img src="'+esc(art)+'" alt="" loading="lazy"><span class="badge">'+badge(p)+'</span></div><div class="card-content"><h3 id="title-'+p.id+'">'+esc(p.title)+'</h3><p class="blurb">'+esc(p.blurb||'')+'</p><p class="meta">'+p.levels+' levels · '+p.pages+' places to explore · v'+esc(p.versionName||p.version)+'</p><div class="download-status" '+(s.busy?'':'hidden')+'><progress max="100" value="0" aria-label="Download '+esc(p.title)+'"></progress><span></span></div><p class="error" role="status">'+esc(s.error)+'</p>'+(s.cancelled?'<p class="cancel-note">Download paused. Completed files are kept for next time.</p>':'')+'<div class="actions">'+actions(p).map(([a,label],i)=>'<button data-id="'+p.id+'" data-action="'+a+'" data-focus="'+p.id+'-'+a+'" class="'+(a==='rate'?'rate':i===0?'primary':'quiet')+'" '+(a==='download'&&!online?'disabled title="Connect to the internet and refresh the library"':'')+' aria-label="'+esc(a==='rate'?'Rate '+p.title:label+' '+p.title)+'">'+label+'</button>').join('')+'</div></div></article>';
+      return '<article class="card" data-game="'+p.id+'" aria-labelledby="title-'+p.id+'"><div class="art"><img src="'+esc(art)+'" alt="" loading="lazy"><span class="badge">'+badge(p)+'</span></div><div class="card-content"><h3 id="title-'+p.id+'">'+esc(p.title)+'</h3><p class="blurb">'+esc(p.blurb||'')+'</p><p class="price">'+esc(priceLine(p.id))+'</p><p class="meta">'+p.levels+' levels · '+p.pages+' places to explore · v'+esc(p.versionName||p.version)+'</p><div class="download-status" '+(s.busy?'':'hidden')+'><progress max="100" value="0" aria-label="Download '+esc(p.title)+'"></progress><span></span></div><p class="error" role="status">'+esc(s.error)+'</p>'+(s.cancelled?'<p class="cancel-note">Download paused. Completed files are kept for next time.</p>':'')+'<div class="actions">'+actions(p).map(([a,label],i)=>'<button data-id="'+p.id+'" data-action="'+a+'" data-focus="'+p.id+'-'+a+'" class="'+(a==='rate'?'rate':i===0?'primary':'quiet')+'" '+(a==='pending'||a==='unavailable'?'disabled':a==='download'&&!online?'disabled title="Connect to the internet and refresh the library"':'')+' aria-label="'+esc(a==='rate'?'Rate '+p.title:label+' '+p.title)+'">'+esc(label)+'</button>').join('')+'</div></div></article>';
     }).join('');
     document.querySelectorAll('.card .art img').forEach(img => {
       img.onerror = () => {
@@ -67,15 +85,16 @@
   }
   function act(id,action) {
     const p=pack(id);if(!p||dialog)return;const s=state(id);
-    if(action==='play'&&!s.busy)app.play(id);
+    if(action==='buy'&&access(id).available&&!access(id).owned){app.buy(id);}
+    else if(action==='play'&&access(id).owned&&!s.busy)app.play(id);
     else if(action==='native')app.playNative(id);
-    else if(action==='download'&&online&&!s.busy){Object.assign(s,{busy:true,error:'',cancelled:false,done:0,total:0});app.download(id,p.path);render();focusSaved(id+'-cancel');}
+    else if(action==='download'&&access(id).owned&&online&&!s.busy){Object.assign(s,{busy:true,error:'',cancelled:false,done:0,total:0});app.download(id,p.path);render();focusSaved(id+'-cancel');}
     else if(action==='cancel'){app.cancel(id);}
     else if(action==='rate')CravanRating.open(id,p.title,()=>{render();focusSaved(id+'-rate');});
     else if(action==='remove'&&!s.busy){
       dialog=id;previousFocus=id+'-remove';
       $('dialog-title').textContent='Remove '+p.title+'?';
-      $('dialog-text').textContent='This frees the game’s storage. Your saved progress and ratings stay on this device, ready when you download it again.'+(native[id]!=null?' Android will also ask before removing the separate game app.':'');
+      $('dialog-text').textContent='This frees the game’s storage. Your saved progress and ratings stay on this device. Any purchased unlock stays yours; re-download using the same Google Play account at no extra charge.';
       $('veil').hidden=false;document.querySelector('main').inert=true;document.querySelector('header').inert=true;$('keep').focus();
     }
   }
@@ -105,6 +124,7 @@
     else if(dialog)return;
     else if(b.id==='refresh'){$('connection').textContent='Checking for updates…';b.disabled=true;app.refresh();}
     else if(b.id==='privacy'){if(typeof app.privacy==='function')app.privacy();else location.href='privacy.html';}
+    else if(b.id==='restore-purchases'){if(typeof app.restorePurchases==='function')app.restorePurchases();}
     else if(b.id==='all'||b.id==='downloaded'){filter=b.id;render();}
     else if(b.dataset.action)act(b.dataset.id,b.dataset.action);
   });

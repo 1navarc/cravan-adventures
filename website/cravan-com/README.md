@@ -30,9 +30,9 @@ The full preview keeps the existing site's navy, pale blue and gold palette and 
 - Feature only The Temple of the Golden Crane, Moon Rescue and Paper Peak. Do not advertise the unfinished games.
 - Adventures is an **Android preview**; the Google Play release is still being prepared. No Play badge or assigned content rating is included.
 - The download points to the existing public `v1.1.3-tablet` APK: **5,613,453 bytes / 5.6 MB**. Its size and URL were checked against GitHub release metadata on December 2, 2026. Game downloads are additional.
-- The separately prepared Play submission build is **1.2.0 (28)**. The website does not claim that this older public APK is that build. Update the URL, size and status copy together when the release changes.
+- The older prepared Play bundle is **1.2.0 (28)**; new billing source is **1.3.0 (29)** and needs Play configuration before a new submission build. The website does not claim that this older public APK is that build. Update the URL, size and status copy together when the release changes.
 - No TV reward, Family Hub profile or saved-game synchronization is implied. Game progress stays on the device. Removing a game preserves progress; uninstalling the app or clearing app data erases it.
-- There are no ads, subscriptions or in-app purchases in the current preview. Do not turn this into a promise about all future pricing.
+- Approved Play-launch pricing: Golden Crane free; Moon Rescue and Paper Peak US$1 each as permanent, non-consumable unlocks. Re-downloads are free on the same Play account; local checkout prices come from Play. The existing public APK remains an older free preview. There are no ads or subscriptions.
 
 ## Assets and provenance
 
@@ -48,6 +48,6 @@ Generated artwork does not add new game features or characters. The original gam
 
 ## Verification
 
-The standalone preview was inspected at desktop and 390px phone widths. The three game covers load; navigation anchors and the offline-play FAQ work; no horizontal overflow was observed. Local asset references, duplicate IDs, image alt text and internal anchors were checked. Desktop/mobile review screenshots are in `review/`.
+The standalone preview was inspected at desktop and 390px phone widths. The three game covers load; navigation anchors and the offline-play FAQ work; no horizontal overflow was observed. Local asset references, duplicate IDs, image alt text and internal anchors were checked. Current desktop website pricing and desktop/mobile library test previews are in `review/`. The library previews use simulated billing and do not process payments.
 
-See `handoff/PLAY-SUBMISSION-STATUS.md` for completed Android work and remaining submission steps. No app has been submitted to Play through this website change.
+See `handoff/PLAY-BILLING-SETUP.md` for product setup and payment tests. See `handoff/PLAY-SUBMISSION-STATUS.md` for completed Android work and remaining submission steps. No app has been submitted to Play through this website change.
