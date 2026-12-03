@@ -30,7 +30,7 @@ The full preview keeps the existing site's navy, pale blue and gold palette and 
 - Feature only The Temple of the Golden Crane, Moon Rescue and Paper Peak. Do not advertise the unfinished games.
 - Adventures is an **Android preview**; the Google Play release is still being prepared. No Play badge or assigned content rating is included.
 - The download points to the existing public `v1.1.3-tablet` APK: **5,613,453 bytes / 5.6 MB**. Its size and URL were checked against GitHub release metadata on December 2, 2026. Game downloads are additional.
-- The older prepared Play bundle is **1.2.0 (28)**; new billing source is **1.3.0 (29)** and needs Play configuration before a new submission build. The website does not claim that this older public APK is that build. Update the URL, size and status copy together when the release changes.
+- The new signed Play bundle is **1.3.0 (29)**, 8,100,873 bytes, with the app's licensing public key. The Console app is created; the merchant profile, products, signing setup and Play testing remain pending. The website does not claim that the older public APK is this billing build. Update the URL, size and status copy together when the release changes.
 - No TV reward, Family Hub profile or saved-game synchronization is implied. Game progress stays on the device. Removing a game preserves progress; uninstalling the app or clearing app data erases it.
 - Approved Play-launch pricing: Golden Crane free; Moon Rescue and Paper Peak US$1 each as permanent, non-consumable unlocks. Re-downloads are free on the same Play account; local checkout prices come from Play. The existing public APK remains an older free preview. There are no ads or subscriptions.
 

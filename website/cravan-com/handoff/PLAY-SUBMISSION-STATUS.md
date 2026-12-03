@@ -4,9 +4,17 @@ Status recorded December 2, 2026. **Prepared for testing; not submitted to Googl
 
 ## Pricing update: source 1.3.0 (29)
 
-Golden Crane stays free. Moon Rescue and Paper Peak are each a US$1 permanent unlock, with free re-downloads through the same Google Play account. The new source includes Play Billing 9.1.0, purchase verification, pending-payment handling, acknowledgement and purchase restoration. Products and the real licensing public key still need Play Console configuration; payments are not live. See [billing setup and test checklist](PLAY-BILLING-SETUP.md).
+Golden Crane stays free. Moon Rescue and Paper Peak are each a US$1 permanent unlock, with free re-downloads through the same Google Play account. The new source includes Play Billing 9.1.0, purchase verification, pending-payment handling, acknowledgement and purchase restoration. The Console app and licensing key are ready; products are blocked by the merchant-profile requirement. Payments are not live. See [billing setup and test checklist](PLAY-BILLING-SETUP.md).
 
-The earlier signed 1.2.0 (28) AAB below predates billing. Build a new AAB after configuration; do not submit that older bundle for the paid launch. The privacy draft now includes purchases.
+The new signed 1.3.0 (29) AAB is **8,100,873 bytes**, SHA-256 `181a90ed3217bb62a7b0183290747afe0d281287b71e84e3b8cf8bbf4e562857`. It includes this app's real public verification key. Release build/lint (0 errors, 15 warnings), Bundletool validation and AAB/APK signature checks passed. No Play upload or real purchase test has occurred. The earlier 1.2.0 (28) AAB below predates billing and must not be submitted for the paid launch. The privacy draft now includes purchases.
+
+## Play Console progress: December 2, 2026
+
+- Created **Cravan Adventures**, package `com.cravan.adventures`, as a free game in the existing Cravan personal developer account. The owner explicitly approved both policy/export declarations before creation. Automatic protection remains enabled.
+- Console app ID: `4976093446436899431`. [Open the app dashboard](https://play.google.com/console/developers/5072457624438997608/app/4976093446436899431/app-dashboard).
+- Retrieved the app's licensing public key and built the signed billing release. Upload signing credentials remain private.
+- The One-time products page requires a Google Payments merchant account. The owner needs to create/select the payments profile before the two USD 1.00 products can be configured. Console says the full legal address and other relevant information will be shown in Play app details.
+- The dashboard confirms **at least 12 testers opted in continuously for 14 days**, then an application for production access. No testers are currently opted in.
 
 ## Needed on cravan.com
 
@@ -33,7 +41,7 @@ Please reply with:
 - Gradle release builds and lint passed (0 errors, 14 warnings). Bundletool and signatures validated. JavaScript library/map checks, 35 downloader checks and HTML compatibility checks passed.
 - Browser checks passed for all three maps and four Golden Crane rope-bridge cases.
 - A release-mode QA build was installed on the Galaxy Tab S7+ running Android 13, using its existing development signature so progress was retained. All three downloads and the Golden Crane Continue save survived. Native privacy and system Back were checked.
-- The existing **Cravan** personal Play developer account was reached. It currently shows Cravan TV as a draft. Cravan Adventures has not been created or uploaded.
+- The existing **Cravan** personal Play developer account was reached. Cravan TV remains a separate draft. Adventures was subsequently created as recorded above; no build has been uploaded.
 
 ## Remaining before submission / production access
 
@@ -41,9 +49,9 @@ Please reply with:
 2. Confirm exact target-age bands and countries; configure the approved free/US$1 pricing; complete the IARC content questionnaire and art/music/voice rights review. “Children and families” is the intended audience, not an assigned content rating.
 3. Finish all three game playthroughs, audio checks, physical touch-map checks, background/process-death download scenarios, and Android 16+ device testing. The local Android emulator failed to start, so newer-OS runtime checks remain outstanding.
 4. Finalize current tablet screenshots and the app/store icon set. The website illustrations are not gameplay screenshots.
-5. Create the Adventures Console app, complete app-content declarations, configure Play App Signing, upload the AAB to an internal test and review the pre-launch report. The owner must handle any account verification or legal acceptance.
-6. Confirm the account's production-access requirements. Personal accounts created after November 13, 2023 normally require at least 12 testers continuously opted in to a closed test for 14 days, then an application for production access. Account age/eligibility has not been established here.
+5. Complete the merchant payments profile, configure both products, complete app-content declarations, configure Play App Signing, upload the 1.3.0 AAB to an internal test and review the pre-launch report. The owner must handle financial-account setup and any further account verification or legal acceptance.
+6. Run the Console-confirmed closed test with at least 12 testers continuously opted in for at least 14 days, then apply for production access.
 
-The public website preview APK remains **v1.1.3-tablet**, 5,613,453 bytes. It is separate from the locally prepared **1.2.0 (28)** Play bundle. Do not uninstall the existing Galaxy copy to force a differently signed release APK over it; that would erase progress.
+The public website preview APK remains **v1.1.3-tablet**, 5,613,453 bytes. It is separate from the locally prepared **1.3.0 (29)** billing release. Do not uninstall the existing Galaxy copy to force a differently signed release APK over it; that would erase progress.
 
 Official references: [target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878), [personal-account testing](https://support.google.com/googleplay/android-developer/answer/14151465), [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335), [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469), [preview assets](https://support.google.com/googleplay/android-developer/answer/9866151).
