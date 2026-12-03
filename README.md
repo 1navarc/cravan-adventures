@@ -24,7 +24,7 @@ Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is c
 
 ## Android build
 
-Current source: `com.cravan.adventures`, version code 29, version `1.3.0`. Minimum Android API 23; target API 36. The older linked Galaxy download above remains the development release until replaced. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
+Current source: `com.cravan.adventures`, version code 30, version `1.3.1`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The older linked Galaxy download above remains the development release until replaced. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
