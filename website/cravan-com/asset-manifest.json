@@ -1,0 +1,101 @@
+{
+  "prepared": "2026-12-02",
+  "assets": [
+    {
+      "file": "assets/adventures-feature-1200.webp",
+      "width": 1200,
+      "height": 600,
+      "bytes": 181816,
+      "sha256": "76df024f437f0ab71290b310429f4494cce1e95b462224409d310aa40cb560cb",
+      "source": "New ChatGPT-generated promotional artwork; see artwork/GENERATION-PROMPTS.txt"
+    },
+    {
+      "file": "assets/adventures-icon-512.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 45186,
+      "sha256": "da7a35342e39c13ac0b8e8279113461cf5f177a188ec6a2c3d35f16de70d8e72",
+      "source": "New ChatGPT-generated promotional artwork; see artwork/GENERATION-PROMPTS.txt"
+    },
+    {
+      "file": "assets/adventures-worlds-1600.webp",
+      "width": 1600,
+      "height": 800,
+      "bytes": 311066,
+      "sha256": "f8a1351bf5604792a7b8c300325cd6aaadc58c5e0c6e87d49c25e51924aec83a",
+      "source": "New ChatGPT-generated promotional artwork; see artwork/GENERATION-PROMPTS.txt"
+    },
+    {
+      "file": "assets/adventures-worlds-800.webp",
+      "width": 800,
+      "height": 400,
+      "bytes": 106404,
+      "sha256": "0883bacf77171b4a608cd251484396144fb9ad555cf96d00df88493e16c64448",
+      "source": "New ChatGPT-generated promotional artwork; see artwork/GENERATION-PROMPTS.txt"
+    },
+    {
+      "file": "assets/golden-crane.webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 63570,
+      "sha256": "4c55e3a5aa56d975ecaf5c9b0200cc101e3bce2a406e365a8216f15f0854d8a2",
+      "source": "Existing repository cover: packs/golden-crane/cover.jpg"
+    },
+    {
+      "file": "assets/learning-geography.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 59102,
+      "sha256": "a5c44d7d2c6bee5344d4d1825ef216b244ffbce1d02e61250c39e3a499e0a7b7",
+      "source": "Existing public website screenshot: https://www.cravan.com/cravan-assets/learning-geography.png"
+    },
+    {
+      "file": "assets/learning-levels.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 51736,
+      "sha256": "c67ccf3420947163a72a593092a5137e1b201ee6b6311a74bd924ecddc92f16f",
+      "source": "Existing public website screenshot: https://www.cravan.com/cravan-assets/learning-levels.png"
+    },
+    {
+      "file": "assets/learning-math.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 131536,
+      "sha256": "e325be4b4b819427a39cdbcb4380f36b188427d72d5cfb953894234cf2765ef5",
+      "source": "Existing public website screenshot: https://www.cravan.com/cravan-assets/learning-math.png"
+    },
+    {
+      "file": "assets/moon-rescue.webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 47536,
+      "sha256": "1f7658a883656848477974366487561a517edf8c87b6f22bd3df83c85b3b18d4",
+      "source": "Existing repository cover: packs/moon-rescue/cover.jpg"
+    },
+    {
+      "file": "assets/paper-peak.webp",
+      "width": 640,
+      "height": 360,
+      "bytes": 41100,
+      "sha256": "30489d1ff33d27b24ad0301bed9af3f9afa69ace92983b5f8113d6d7ce26e64f",
+      "source": "Existing repository cover: packs/paper-peak/cover.jpg"
+    },
+    {
+      "file": "assets/phone-calendar.webp",
+      "width": 360,
+      "height": 886,
+      "bytes": 26978,
+      "sha256": "8e08d6190c389ad30dcec7cdf8bffeec7d4d0ca2c034f1a2a5380ac62045ed04",
+      "source": "Existing public website screenshot: https://www.cravan.com/cravan-assets/phone-calendar.png"
+    },
+    {
+      "file": "assets/tv-family.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 85664,
+      "sha256": "4b0ef46dd590a1d7dc1335bf368a9d019c746264a1300aea0061427761f6a7d7",
+      "source": "Existing public website screenshot: https://www.cravan.com/cravan-assets/tv-family.png"
+    }
+  ]
+}

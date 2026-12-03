@@ -1,0 +1,28 @@
+/* Drop-in styles. All selectors are scoped to .ca-section to protect the host page. */
+.ca-section{background:#eaf3fd;color:#102342;font-family:Arial,sans-serif;padding:88px 0 0;scroll-margin-top:24px}
+.ca-section *{box-sizing:border-box}.ca-section .ca-wrap{max-width:1380px;margin:auto;padding-inline:6%}
+.ca-section .ca-feature{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;align-items:center}
+.ca-section h2{font-size:clamp(32px,3.2vw,48px);line-height:1.12;letter-spacing:-1.5px;margin:16px 0 24px;color:#102342}
+.ca-section p{font-size:18px;line-height:1.7;color:#425b7b;margin:0 0 20px}
+.ca-section .ca-eyebrow{color:#526c8a;font-size:13px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;margin:0}
+.ca-section .ca-worlds{margin:0;min-width:0}.ca-section .ca-worlds img{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:18px;box-shadow:0 22px 50px #163a6b28}
+.ca-section figcaption{font-size:13px;color:#526c8a;line-height:1.5;margin-top:14px}
+.ca-section .ca-benefits{list-style:none;padding:0;margin:25px 0 32px;color:#243e60;font-size:17px;line-height:1.65}
+.ca-section .ca-benefits li{position:relative;padding-left:27px;margin:12px 0}.ca-section .ca-benefits li:before{content:'✓';position:absolute;left:0;color:#007c93;font-weight:700}
+.ca-section .ca-button{display:inline-block;padding:17px 25px;background:linear-gradient(130deg,#ffe5a1,#efb746);border-radius:12px;color:#071b39;text-decoration:none;font-size:16px;font-weight:700;line-height:1.5;box-shadow:0 7px 28px #e6b45515}
+.ca-section .ca-button:hover{background:#ffe0a0}.ca-section a:focus-visible,.ca-section summary:focus-visible{outline:3px solid #007c93;outline-offset:6px}
+.ca-section .ca-caption{font-size:14px;line-height:1.6;color:#526c8a;margin:18px 0 0}
+.ca-section .ca-games{padding-top:86px;scroll-margin-top:24px}.ca-section .ca-section-heading{max-width:780px;margin-bottom:34px}
+.ca-section .ca-game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.ca-section .ca-game{background:#fff;border:1px solid #cfdfef;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 28px #163a6b0a}
+.ca-section .ca-game img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.ca-section .ca-game-copy{padding:26px;display:flex;flex:1;flex-direction:column}
+.ca-section .ca-game-kind{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#366582;margin-bottom:9px}
+.ca-section h3{font-size:25px;line-height:1.2;letter-spacing:-.6px;margin:0 0 18px;color:#102342}
+.ca-section .ca-game p:not(.ca-game-kind){font-size:16px;line-height:1.7}.ca-section .ca-game .ca-game-note{margin-top:auto;margin-bottom:0;padding-top:10px;color:#526c8a;font-size:14px}
+.ca-section .ca-library{display:grid;grid-template-columns:1fr 1fr;gap:70px;padding-block:76px 70px}.ca-section .ca-library-copy{padding-top:10px}
+.ca-section .ca-download{display:grid;grid-template-columns:1.2fr 1fr;gap:70px;padding-block:48px;border-top:1px solid #bdd1e6;border-bottom:1px solid #bdd1e6}
+.ca-section .ca-download h2{font-size:32px}.ca-section .ca-download-action{align-self:center}.ca-section .ca-download .ca-button{display:flex;align-items:center;justify-content:space-between;gap:22px}.ca-section .ca-button span{font-size:14px;font-weight:400;white-space:nowrap}
+.ca-section .ca-download p{margin-bottom:0}.ca-section .ca-faq{padding-block:65px 85px}.ca-section .ca-faq h2{font-size:32px}.ca-section details{border-bottom:1px solid #c4d6e8;padding:20px 0}.ca-section summary{font-size:18px;font-weight:700;cursor:pointer;line-height:1.5}.ca-section details p{max-width:950px;font-size:16px;margin:18px 0 0}
+@media(max-width:1000px){.ca-section .ca-feature,.ca-section .ca-library,.ca-section .ca-download{gap:32px}.ca-section .ca-game-copy{padding:22px}.ca-section h3{font-size:22px}.ca-section .ca-download .ca-button{display:block}.ca-section .ca-button span{display:block;margin-top:3px}}
+@media(max-width:850px){.ca-section{padding-top:50px}.ca-section .ca-feature,.ca-section .ca-library,.ca-section .ca-download{grid-template-columns:1fr}.ca-section .ca-game-grid{grid-template-columns:1fr}.ca-section .ca-game{display:grid;grid-template-columns:1fr 1.2fr}.ca-section .ca-game img{height:100%;object-fit:cover}.ca-section .ca-games{padding-top:55px}.ca-section .ca-library{padding-block:50px;gap:0}.ca-section .ca-download{padding-block:38px}.ca-section .ca-faq{padding-block:40px 55px}.ca-section .ca-download .ca-button{display:flex}.ca-section .ca-button span{margin:0}.ca-section h2{letter-spacing:-1px}}
+@media(max-width:540px){.ca-section .ca-game{display:flex}.ca-section .ca-game img{height:auto}.ca-section .ca-wrap{padding-inline:6%}.ca-section .ca-download .ca-button{display:block;text-align:center}.ca-section .ca-button span{margin-top:3px}.ca-section p{font-size:17px}.ca-section summary{font-size:17px}}
