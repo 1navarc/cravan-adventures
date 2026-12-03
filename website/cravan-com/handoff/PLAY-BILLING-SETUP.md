@@ -2,7 +2,7 @@
 
 Owner-approved pricing: **Golden Crane free; Moon Rescue US$1 once; Paper Peak US$1 once.** Re-downloads and game updates do not require another purchase. Purchases belong to the buying Google Play account; game progress remains local to the device.
 
-## Implemented in source 1.3.0 (29)
+## Implemented in source 1.3.1 (30)
 
 - Play Billing Library 9.1.0, native purchase confirmation for parents, localized Play prices and a Restore purchases control.
 - Two non-consumable products; purchases are acknowledged and **never consumed**. Removing a pack does not remove its receipt or entitlement.
@@ -12,25 +12,37 @@ Owner-approved pricing: **Golden Crane free; Moon Rescue US$1 once; Paper Peak U
 - Ownership is refreshed on app resume and on Restore purchases. Purchase updates supersede earlier ownership queries. The app does not auto-buy a game or silently charge for a download retry.
 - No Cravan login, subscription, card form or purchase-verification server was added. Google Play handles checkout. The app uses client-side signed-receipt verification; server verification and real-time refund handling remain possible future hardening.
 
-## Configure before sales can start
+## Configured in Play Console — December 2, 2026
 
-1. The `com.cravan.adventures` app was created in the existing Cravan Play developer account on December 2, 2026 as a **free game**, with the owner's explicit acceptance of the policy/export declarations. Console app ID: `4976093446436899431`. Complete the owner's merchant payments profile and Play App Signing setup. Console currently blocks the One-time products page until a merchant account is set up; it states that the full legal address and other relevant information will appear in Play app details. The owner must complete that financial-account step.
-2. Create these **one-time products**. For each, create one active permanent **Buy** purchase option, with no rental, preorder, subscription or consumable configuration:
+The `com.cravan.adventures` app is a **free game** in the existing Cravan personal developer account. Console app ID: `4976093446436899431`. The owner created the merchant profile and submitted payout bank details; bank verification is pending the test deposit. Play reports that releases are signed by Google Play and automatic protection remains on.
 
-| Game | Product ID | U.S. price | Consumption |
-| --- | --- | --- | --- |
-| Moon Rescue | `moon_rescue_unlock` | USD 1.00 | Never consume |
-| Paper Peak | `paper_peak_unlock` | USD 1.00 | Never consume |
+Both products are created and **Active**, with one permanent **Buy** purchase option each:
 
-3. Configure countries/local prices in Console. Confirm USD **1.00**, not 0.99. The app displays the localized price returned by Play, and Play shows the final checkout total.
-4. This app's Base64 licensing public key has been retrieved from Console and used for the signed 1.3.0 (29) build. Set `CRAVAN_PLAY_PUBLIC_KEY` in the build environment for future builds. This is a public verification key, **not** the private upload keystore or a service-account key. A production release build fails when it is absent or malformed. Debug/QA builds without it leave paid games unavailable and Golden Crane free.
-5. A signed AAB was built with `tools/build-play-release.py` on December 2, 2026: **1.3.0 (29), 8,100,873 bytes**, SHA-256 `181a90ed3217bb62a7b0183290747afe0d281287b71e84e3b8cf8bbf4e562857`. It has not been uploaded. Upload it to an internal test after Play App Signing setup, activate both products and configure license testers. The older signed **1.2.0 (28)** AAB predates billing and must not be used for the paid launch.
-6. Test a successful purchase for each game, user cancellation, pending payment/family approval, failed payment, acknowledgement retry, process death during checkout, offline play, remove/re-download, reinstall/restore with the same Play account, another account, and a refund/revocation. Do not use a real charge for these checks; use Play license-test payments.
-7. Update Play's in-app-purchase declaration, listing, Families/Data safety responses and public Adventures privacy notice. The draft now explains Play purchase data and replaces the earlier “no in-app purchases” text.
+| Game | Product ID | Purchase option ID | U.S. price | Consumption |
+| --- | --- | --- | --- | --- |
+| Moon Rescue | `moon_rescue_unlock` | `permanent-unlock` | USD 1.00 | Never consume |
+| Paper Peak | `paper_peak_unlock` | `permanent-unlock` | USD 1.00 | Never consume |
+
+Each option is backwards compatible, classified as digital content, and has multi-quantity purchases disabled. Product tax category: Digital app sales. Descriptions explain permanent ownership and free re-downloads with the same Google Play account. Optional product icons and product-specific age ratings were not assigned; the app's IARC/content declarations still require completion.
+
+Console reports **174 countries/regions** for each active option. Google's default regional availability was retained; local prices were generated from a USD 1.00 base. Google initially rounded the U.S. price to USD 0.99, so it was manually corrected to exactly **USD 1.00** for both products before activation. Other regional prices retain Google's currency conversion, tax and rounding rules. App distribution countries remain a separate launch decision; product activation does not publish the app worldwide. The app displays the localized price returned by Play and the final checkout total is shown by Play.
+
+The signed **1.3.1 (30)** AAB was accepted and saved as an **internal-test draft**, named `1.3.1 (30) - permanent game unlocks`. Console confirmed “Changes saved” and showed the enhanced bundle with API 24+, target 36. It has **not** been rolled out or submitted for production review.
+
+AAB: **8,088,251 bytes**, SHA-256 `36c91aada37d2cd4ec25835a4fb3ae0908a93f35e340b3a087d7fef963a40ec9`. Play rejected 1.3.0 (29) because automatic protection requires minSdk 24. Version 1.3.1 raises the minimum to Android 7.0 and preserves protection; target API remains 36. The older 1.2.0 (28) AAB predates billing and must not be used for the paid launch.
+
+This app's Base64 licensing public key is embedded in the signed build. Set `CRAVAN_PLAY_PUBLIC_KEY` in the build environment for future builds. This is a public verification key, **not** the private upload keystore or a service-account key. A production release build fails when it is absent or malformed. Debug/QA builds without it leave paid games unavailable and Golden Crane free.
+
+## Remaining before sales
+
+1. Owner verifies the payout bank account using Google's test deposit and completes any outstanding payments/tax verification. No bank details or signing credentials belong in the repository.
+2. Configure internal testers and license testers, finish the internal-test release, and install it through Google Play. Product activation alone does not test purchases.
+3. Use Play license-test payments to test a successful purchase for each game, user cancellation, pending payment/family approval, failed payment, acknowledgement retry, process death during checkout, offline play, remove/re-download, reinstall/restore with the same Play account, another account, and a refund/revocation. Do not use real charges for these checks.
+4. Complete Play's in-app-purchase declaration, listing, Families/Data safety responses, content rating and public Adventures privacy notice. The privacy draft explains Play purchase data and replaces the earlier “no in-app purchases” text.
 
 ## Current limitations and handoff
 
-The Console app and licensing key are ready. Billing products are blocked by the merchant-profile requirement; a Play-installed test build is not yet configured. Local tests and a signed release do **not** demonstrate a successful real Play purchase. No payments have been enabled or taken. The new app's dashboard confirms that production access requires a closed test with at least 12 testers continuously opted in for at least 14 days, followed by an application for production access.
+The Console app, licensing key, active products and accepted internal-test draft are ready. Bank verification, tester configuration and a Play-installed test release remain pending. Local tests and a signed release do **not** demonstrate a successful Play purchase. The app remains unpublished and no purchases or charges were made during setup. The new app's dashboard confirms that production access requires a closed test with at least 12 testers continuously opted in for at least 14 days, followed by an application for production access.
 
 The existing public `v1.1.3-tablet` APK still offers the earlier free preview. Public game files are also still hosted on GitHub. This change enforces purchases in the new app; it cannot retrofit a payment check into old installed APKs or make public URLs private. Before the paid launch, decide whether to retire the old preview download and whether authenticated content delivery is needed. Do not silently erase existing tester downloads or saves.
 
@@ -53,6 +65,6 @@ Validation on December 2, 2026: 21 JavaScript library/map checks and 19 Java rec
 
 Use Gradle `assembleQa lintQa` to package and check the SDK dependency without enabling purchases. The `tools/build-apk.py` wrapper now uses Gradle, preserving its development-key and non-debuggable QA options.
 
-After retrieving the real public key, `bundleRelease assembleRelease lintRelease` also passed (0 lint errors, 15 warnings). Bundletool validation and AAB/APK signature verification passed; the app-specific public key is present in the bundle's DEX. The release APK is 8,222,164 bytes. These files use the upload key and were not installed over the Galaxy's existing development-signed app. Actual Play purchase tests remain pending.
+After retrieving the real public key, `bundleRelease assembleRelease lintRelease` also passed (0 lint errors, 15 warnings). Bundletool validation and AAB/APK signature verification passed; the app-specific public key is present in the bundle's DEX. The 1.3.1 release APK is 8,193,913 bytes. Its bundle passed validation and signature checks; the manifest confirms minSdk 24, version code 30, BILLING permission and disabled debugging. These files use the upload key and were not installed over the Galaxy's existing development-signed app. Actual Play purchase tests remain pending.
 
 Official references: [Billing integration](https://developer.android.com/google/play/billing/integrate), [one-time product lifecycle](https://developer.android.com/google/play/billing/lifecycle/one-time), [verification and fraud guidance](https://developer.android.com/google/play/billing/security), [Data safety declarations](https://support.google.com/googleplay/android-developer/answer/10787469).
