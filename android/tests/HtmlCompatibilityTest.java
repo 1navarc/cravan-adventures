@@ -23,6 +23,9 @@ public class HtmlCompatibilityTest {
                     throw new AssertionError("Map drag bridge missing for " + id);
                 mapBridges++;
             }
+            String guarded = HtmlCompatibility.withAudioGuard(fixed, "/*guard*/");
+            if (!guarded.contains("<script>/*guard*/</script>") || guarded.indexOf("/*guard*/") > guarded.indexOf("new Audio("))
+                if (guarded.contains("new Audio(") || !guarded.contains("/*guard*/")) throw new AssertionError("Sound guard must come first in " + id);
             Files.writeString(output.resolve(id+".html"),fixed);
         }
         System.out.println("PASS: "+repaired+" legacy rating hooks repaired; "+mapBridges+" map drag bridges; 2 other games unchanged; repairs are idempotent.");

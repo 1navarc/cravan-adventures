@@ -24,7 +24,7 @@ Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is c
 
 ## Android build
 
-Current source: `com.cravan.adventures`, version code 30, version `1.3.1`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The older linked Galaxy download above remains the development release until replaced. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
+Current source: `com.cravan.adventures`, version code 31, version `1.3.2`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The older linked Galaxy download above remains the development release until replaced. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
@@ -45,6 +45,7 @@ npm ci
 npm test
 mkdir -p /path/to/scratch/java-tests
 javac -d /path/to/scratch/java-tests \
+  android/app/src/main/java/com/cravan/adventures/ControlLayout.java android/tests/ControlLayoutTest.java \
   android/app/src/main/java/com/cravan/adventures/PackStore.java \
   android/app/src/main/java/com/cravan/adventures/HtmlCompatibility.java \
   android/tests/PackStoreTest.java android/tests/HtmlCompatibilityTest.java \
@@ -52,6 +53,7 @@ javac -d /path/to/scratch/java-tests \
 java -cp /path/to/scratch/java-tests PackStoreTest "$PWD"
 java -cp /path/to/scratch/java-tests HtmlCompatibilityTest "$PWD" /path/to/scratch/repaired-html
 java -cp /path/to/scratch/java-tests LiveDownloadTest
+java -cp /path/to/scratch/java-tests com.cravan.adventures.ControlLayoutTest
 ```
 
 The Java checks exercise real pack downloads, corruption rejection, cancellation/resume, update reuse, interruption recovery, removal, and all seven manifests. The library interaction suite covers the three-game allowlist, old cached catalogs, one-time starter downloads, offline state, download progress, cancellation, removal, ratings, and invalid catalogs. Map animation tests cover dragging, edge limits, cancelled gestures, smooth retargeting, and reduced motion.

@@ -13,6 +13,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -53,7 +54,14 @@ public class MainActivity extends Activity {
     private static final String BUILTIN = "file:///android_asset/builtin/";
     private final Map<String, Integer> builtin = new HashMap<>();      // adventures that came inside the app, with their versions
 
-    private WebView web;
+    private static final String AUDIO_BACKGROUND = "window.cravanAudio&&cravanAudio.background()";
+    private static final String AUDIO_FOREGROUND = "window.cravanAudio&&cravanAudio.foreground()";
+    private WebView web;                     // null for a moment after Android stops the page's process
+    private FrameLayout root;
+    private LinearLayout navigation;
+    private boolean paused, lostGame, cornersOnPhone;
+    private long lastLostPage;
+    private int lostPages;
     private FrameLayout controls;
     private DirectionPad directionPad;
     private boolean television;
@@ -89,14 +97,11 @@ public class MainActivity extends Activity {
                 if (v != null) try { builtin.put(id, Integer.parseInt(v.trim())); } catch (NumberFormatException ignore) { }
             }
         } catch (Exception ignore) { }
-        web = new WebView(this);
         television = ((UiModeManager) getSystemService(UI_MODE_SERVICE)).getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
-        web.setBackgroundColor(0xFF14201B);
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(0xFF101D2C);
-        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         controls = new FrameLayout(this);
-        LinearLayout navigation = new LinearLayout(this);
+        navigation = new LinearLayout(this);
         navigation.addView(controlButton("Map", "Open game map", this::showGameMap),
                 new LinearLayout.LayoutParams(dp(48), dp(48)));
         LinearLayout.LayoutParams exitLayout = new LinearLayout.LayoutParams(dp(48), dp(48));
@@ -127,10 +132,23 @@ public class MainActivity extends Activity {
             }
             return insets;
         });
+        // Phones, folding and split screen: choose the control layout again whenever the space changes.
+        root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) root.post(this::layoutControls);
+        });
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         hideBars();
+        createWeb();
+        billing = new GameBilling(this, () -> js("window.shelf&&shelf.refreshState()"));
+        showShelf();
+    }
+
+    private void createWeb() {
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF14201B);
+        root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -157,6 +175,7 @@ public class MainActivity extends Activity {
                     while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                     String html = out.toString("UTF-8");
                     String repaired = HtmlCompatibility.repair(html);
+                    repaired = HtmlCompatibility.withAudioGuard(repaired, asset("audio-guard.js"));
                     if (html.equals(repaired)) return null;
                     return new WebResourceResponse("text/html", "UTF-8",
                             new ByteArrayInputStream(repaired.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
@@ -170,11 +189,21 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return !allowedPage(url);
             }
+            /** Android may stop the page's process to free memory. Without this, the whole app would close too. */
+            @android.annotation.TargetApi(26)
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                Log.w(TAG, "page process gone, crashed=" + detail.didCrash());
+                recoverFromLostPage(v);
+                return true;
+            }
             @Override public void onPageFinished(WebView v, String url) {
+                if (v != web) return;
+                if (paused) v.evaluateJavascript(AUDIO_BACKGROUND, null);
                 Log.i(TAG, "loaded " + (inGame ? "adventure" : "shelf page"));
                 if (inGame && !television) {
                     v.evaluateJavascript(asset("tablet.js"), null);
                     v.evaluateJavascript(asset("tablet-map-pan.js"), null);
+                    v.evaluateJavascript(cornerClass(), null);
                 }
                 if(inGame&&restoreId!=null){final String id=restoreId;restoreId=null;String data=progress().getString("backup."+id,"{}");
                     v.evaluateJavascript("(function(){try{var d="+data+";Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});return true;}catch(e){return false;}})()",ok->{
@@ -186,14 +215,71 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Shelf(), "CravanApp");
         web.addJavascriptInterface(new Game(), "PaperPeakApp");      // the name the adventures already call when they end
-        billing = new GameBilling(this, () -> js("window.shelf&&shelf.refreshState()"));
+    }
+
+    /** The page's process is gone and its WebView can never be used again: replace it and return to the library. Saves are on disk. */
+    private void recoverFromLostPage(WebView lost) {
+        boolean current = lost == web;
+        root.removeView(lost);
+        lost.destroy();
+        if (!current) return;
+        web = null;
+        directionPad.stop();
+        lostGame = inGame;
+        inGame = false;
+        controls.setVisibility(View.GONE);
+        long now = android.os.SystemClock.elapsedRealtime();
+        lostPages = now - lastLostPage < 30000 ? lostPages + 1 : 1;
+        lastLostPage = now;
+        if (lostPages > 3) { finish(); return; }      // a page that cannot stay open must not restart forever
+        if (!paused) reopenLibrary();                 // otherwise wait for onResume, when memory is available again
+    }
+
+    private String cornerClass() { return "document.documentElement.classList.toggle('cravan-corners'," + cornersOnPhone + ")"; }
+
+    private void reopenLibrary() {
+        createWeb();
         showShelf();
+        if (lostGame) Toast.makeText(this, "The game had to close. Your progress is saved.", Toast.LENGTH_LONG).show();
+        lostGame = false;
+    }
+
+    /**
+     * Tablets keep the controls in the corners of the picture. A phone's picture is shorter than the pad is wide, so on a
+     * wide phone the game moves left and every control sits beside it. On squarer phones the corners are kept.
+     */
+    private void layoutControls() {
+        if (web == null) return;
+        int width = root.getWidth() - root.getPaddingLeft() - root.getPaddingRight();
+        int height = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
+        if (width <= 0 || height <= 0) return;
+        boolean phone = !television && getResources().getConfiguration().smallestScreenWidthDp < 600;
+        int column = dp(168);
+        boolean beside = phone && ControlLayout.beside(width, height, column) && height >= dp(236);
+        FrameLayout.LayoutParams page = (FrameLayout.LayoutParams) web.getLayoutParams();
+        int margin = inGame && beside ? column : 0;
+        if (page.rightMargin != margin) { page.rightMargin = margin; web.setLayoutParams(page); }
+        FrameLayout.LayoutParams nav = (FrameLayout.LayoutParams) navigation.getLayoutParams();
+        cornersOnPhone = phone && !beside;
+        if (inGame) web.evaluateJavascript(cornerClass(), null);
+        int gravity = Gravity.BOTTOM | (beside ? Gravity.RIGHT : Gravity.LEFT);
+        int bottom = dp(beside ? 176 : 12), right = dp(beside ? 32 : 12), padRight = dp(beside ? 8 : 12);
+        if (nav.gravity != gravity || nav.bottomMargin != bottom) {
+            nav.gravity = gravity;
+            nav.setMargins(dp(12), dp(12), right, bottom);
+            navigation.setLayoutParams(nav);
+            FrameLayout.LayoutParams pad = (FrameLayout.LayoutParams) directionPad.getLayoutParams();
+            pad.rightMargin = padRight;
+            directionPad.setLayoutParams(pad);
+        }
     }
 
     private void showShelf() {
+        if (web == null) return;
         directionPad.stop();
         inGame = false;
         controls.setVisibility(View.GONE);
+        layoutControls();
         keepAwake(!cancels.isEmpty());
         web.loadUrl(SHELF);
         web.requestFocus();
@@ -227,7 +313,7 @@ public class MainActivity extends Activity {
     }
 
     private void showGameMap() {
-        if (!inGame) return;
+        if (!inGame || web == null) return;
         directionPad.stop();
         web.evaluateJavascript("window.cravanOpenMap ? window.cravanOpenMap() : 'loading'", result -> {
             if (!inGame || "\"opened\"".equals(result)) return;
@@ -240,7 +326,7 @@ public class MainActivity extends Activity {
     }
 
     private void gameKey(String key) {
-        if (!inGame) return;
+        if (!inGame || web == null) return;
         web.evaluateJavascript("document.dispatchEvent(new KeyboardEvent('keydown',{key:" + q(key)
                 + ",bubbles:true,cancelable:true}));document.dispatchEvent(new KeyboardEvent('keyup',{key:"
                 + q(key) + ",bubbles:true}));", null);
@@ -251,7 +337,7 @@ public class MainActivity extends Activity {
         if (!inGame && !SHELF.equals(web.getUrl())) { showShelf(); return; }
         if (inGame) {
             web.evaluateJavascript("(function(){try{return !!(window.ppBack&&window.ppBack());}catch(x){return false;}})()", v -> {
-                if (!"true".equals(v) && inGame) web.post(() -> { if (inGame) showShelf(); });
+                if (!"true".equals(v) && inGame && web != null) web.post(() -> { if (inGame) showShelf(); });
             });
         } else {
             web.evaluateJavascript("(function(){try{return !!(window.shelf&&window.shelf.back());}catch(x){return false;}})()", v -> {
@@ -321,7 +407,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String importedGames() { return "{}"; }
         @JavascriptInterface public String nativeGames() { return "{}"; }
         @JavascriptInterface public void privacy() {
-            runOnUiThread(() -> { if (!inGame) web.loadUrl("file:///android_asset/library/privacy.html"); });
+            runOnUiThread(() -> { if (!inGame && web != null) web.loadUrl("file:///android_asset/library/privacy.html"); });
         }
 
         /** {"free": bytes, "packs": {"moon-rescue": 4}, "builtin": {"paper-peak": 6}, "busy": ["lost-symphony"]}: what was downloaded, what came with the app, and what is still downloading. */
@@ -460,8 +546,10 @@ public class MainActivity extends Activity {
             // a downloaded copy wins when it is at least as new as the one that came with the app
             final String url = (got >= 0 && got >= came ? Uri.fromFile(store.index(id)).toString() : BUILTIN + id + "/files/index.html") + (television ? "?tv=1" : "?tv=1&tablet=1");
             runOnUiThread(() -> {
+                if (web == null) return;
                 inGame = true;
                 controls.setVisibility(television ? View.GONE : View.VISIBLE);
+                layoutControls();
                 keepAwake(true);
                 web.loadUrl(url);
                 web.requestFocus();
@@ -507,7 +595,7 @@ public class MainActivity extends Activity {
             if (e.getRepeatCount() == 0) { backDown = e.getEventTime(); backHeld = false; }
             else if (inGame && !backHeld && (e.isLongPress() || e.getEventTime() - backDown > 650)) {
                 backHeld = true;                       // held: back to the shelf
-                web.post(() -> { if (inGame) showShelf(); });      // after this key press is dealt with: loading a page from inside it can freeze the screen
+                if (web != null) web.post(() -> { if (inGame) showShelf(); });      // after this key press is dealt with: loading a page from inside it can freeze the screen
             }
             return true;
         }
@@ -518,7 +606,20 @@ public class MainActivity extends Activity {
         return true;
     }
 
-    @Override protected void onPause() { directionPad.stop(); super.onPause(); web.onPause(); web.evaluateJavascript("document.querySelectorAll('audio').forEach(function(a){a.pause();})", null); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); hideBars(); if (billing != null) billing.refresh(false); if(!inGame)js("window.shelf&&shelf.refreshState()"); }
-    @Override protected void onDestroy() { if (billing != null) billing.close(); for (AtomicBoolean c : cancels.values()) c.set(true); downloads.shutdownNow(); small.shutdownNow(); web.destroy(); web = null; super.onDestroy(); }
+    @Override protected void onPause() {
+        paused = true;
+        directionPad.stop();
+        super.onPause();
+        if (web != null) { web.evaluateJavascript(AUDIO_BACKGROUND, null); web.onPause(); }
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        paused = false;
+        if (web == null) reopenLibrary();
+        else { web.onResume(); web.evaluateJavascript(AUDIO_FOREGROUND, null); }
+        hideBars();
+        if (billing != null) billing.refresh(false);
+        if (!inGame) js("window.shelf&&shelf.refreshState()");
+    }
+    @Override protected void onDestroy() { if (billing != null) billing.close(); for (AtomicBoolean c : cancels.values()) c.set(true); downloads.shutdownNow(); small.shutdownNow(); if (web != null) { root.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
 }

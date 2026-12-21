@@ -12,6 +12,10 @@
     /* The native corner pad replaces the older packs' scattered movement buttons. */
     .cravan-tablet #hud > .arrow, .cravan-tablet #hud > #ok,
     .cravan-tablet #hud > #mapbtn { display: none !important; }
+    /* Squarer phones keep the controls over the picture's bottom corners, so the pack label moves up
+       and speech stays in the clear space between them. */
+    .cravan-corners .pack { bottom: auto; top: calc(3% + 3em); }
+    .cravan-corners .sub { max-width: calc(100vw - 344px); bottom: 4%; }
     @media (max-height: 600px) {
       .cravan-tablet .title h1 { font-size: 2.5em; }
       .cravan-tablet .puzzle-wrap { inset: 3% 4%; }
