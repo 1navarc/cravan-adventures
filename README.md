@@ -1,12 +1,10 @@
 # Cravan Adventures
 
-The main Cravan Adventures Android app currently offers three ready games. Golden Crane downloads automatically on the first online library visit; Moon Rescue and Paper Peak are planned US$1 one-time Google Play unlocks, with free re-downloads. Billing must be configured in Play Console before sales are available. Installed games work offline. Cancelling, removing, or finishing the starter download prevents future automatic attempts; it can still be downloaded manually. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
+The main Cravan Adventures Android app currently offers three ready games. Golden Crane downloads automatically on the first online library visit; Moon Rescue and Paper Peak are US$1 one-time Google Play unlocks, with free re-downloads. Installed games work offline. Cancelling, removing, or finishing the starter download prevents future automatic attempts; it can still be downloaded manually. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
 
-## Download for Galaxy tablets
+## Getting the app
 
-**[Download the Galaxy APK · 5.6 MB](https://github.com/1navarc/cravan-adventures/releases/download/v1.1.3-tablet/Cravan-Adventures-Galaxy.apk)** · [Release details and installation instructions](https://github.com/1navarc/cravan-adventures/releases/tag/v1.1.3-tablet)
-
-Open the APK on your Galaxy and follow Android's installation prompts. Then open **Cravan Adventures**, let Golden Crane finish downloading, and tap **Play**. This older preview does not charge for games; the paid unlocks are being prepared for the Play launch. This is version 1.1.3-tablet (build 27), a signed development build installed and opened on a Samsung Galaxy Tab S7+ (SM-T970). Drag a finger left or right across the map to move it. Map scrolling keeps the artwork and masks together to avoid flicker on Galaxy WebView, and the arrows continue from the dragged position. Download buttons show each game’s size before downloading; updates and resumed downloads show the maximum remaining transfer size.
+The app is in testing on Google Play. Golden Crane is free; Moon Rescue and Paper Peak are one-time US$1 unlocks. The earlier free tablet previews are retired.
 
 The Android app is in `android/`. It supports touch on tablets (including Samsung Galaxy tablets) and remote navigation on Android TV. Tablet games use a compact directional pad in the bottom-right corner: tap or hold an arrow to move, slide to change direction, and tap the central OK button to interact. Paper Trail map and exit icons sit in the bottom-left corner, alongside each game’s own touch interactions. The map icon opens the current adventure’s map when available; Exit returns to the library. Games use landscape presentation; the library also adapts to smaller and portrait windows.
 
@@ -24,7 +22,7 @@ Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is c
 
 ## Android build
 
-Current source: `com.cravan.adventures`, version code 31, version `1.3.2`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The older linked Galaxy download above remains the development release until replaced. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
+Current source: `com.cravan.adventures`, version code 31, version `1.3.2`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
