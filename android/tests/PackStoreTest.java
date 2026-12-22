@@ -31,10 +31,39 @@ public class PackStoreTest {
         put(p, "cover.jpg", bytes(900, 5));
         put(dir, "catalog.json", ("{\"shelf\":1,\"packs\":[{\"id\":\"demo\",\"version\":" + version + ",\"path\":\"packs/demo/\"}]}").getBytes(StandardCharsets.UTF_8));
     }
-    public static void main(String[] a) throws Exception {
-        File tmp = Files.createTempDirectory("shelf").toFile(), web = new File(tmp, "web"), dev = new File(tmp, "device");
+    static HttpServer srv;
+    static java.util.concurrent.ExecutorService pool;
+    static File tmp;
+
+    /** Always stops the local server and exits: a failure or an unexpected exception exits with 1, never hangs. */
+    public static void main(String[] a) {
+        int code;
+        try {
+            run(a);
+            code = fail == 0 ? 0 : 1;
+        } catch (Throwable t) {
+            fail++;
+            System.out.println("  FAIL  stopped by an unexpected error: " + t);
+            t.printStackTrace(System.out);
+            code = 1;
+        } finally {
+            try {
+                if (srv != null) srv.stop(0);
+                if (pool != null) pool.shutdownNow();
+                PackStoreTestUtil.wipe(tmp);
+            } catch (Throwable cleanup) {
+                System.out.println("  note  cleanup failed: " + cleanup);
+            }
+        }
+        System.out.println("\n" + pass + " passed, " + fail + " failed");
+        System.exit(code);
+    }
+
+    static void run(String[] a) throws Exception {
+        tmp = Files.createTempDirectory("shelf").toFile();
+        File web = new File(tmp, "web"), dev = new File(tmp, "device");
         serve = web;
-        HttpServer srv = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        srv = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         srv.createContext("/", ex -> {
             String p = ex.getRequestURI().getPath(); hits.merge(p, 1, Integer::sum);
             File f = new File(serve, p.substring(1));
@@ -42,7 +71,9 @@ public class PackStoreTest {
             ex.sendResponseHeaders(200, f.length());
             try (OutputStream o = ex.getResponseBody(); InputStream in = new FileInputStream(f)) { byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); if (p.contains("slow")) try { Thread.sleep(15); } catch (InterruptedException e) { } } }
         });
-        srv.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(8)); srv.start();
+        // Daemon threads, so the server can never keep the test running after main has finished.
+        pool = java.util.concurrent.Executors.newFixedThreadPool(8, r -> { Thread t = new Thread(r, "shelf-server"); t.setDaemon(true); return t; });
+        srv.setExecutor(pool); srv.start();
         String base = "http://127.0.0.1:" + srv.getAddress().getPort() + "/";
         PackStore st = new PackStore(dev, base);
         AtomicBoolean no = new AtomicBoolean();
@@ -149,8 +180,6 @@ public class PackStoreTest {
             st.remove("moon-rescue");
             check("removing one leaves the other six", st.installedIds().equals(Arrays.asList("atlas", "golden-crane", "lost-symphony", "moonglow", "paper-peak", "wild-signal")));
         }
-        srv.stop(0); PackStoreTestUtil.wipe(tmp);
-        System.out.println("\n" + pass + " passed, " + fail + " failed"); System.exit(fail == 0 ? 0 : 1);
     }
 }
 class PackStoreTestUtil { static void wipe(File f) { if (f == null || !f.exists()) return; File[] k = f.listFiles(); if (k != null) for (File x : k) wipe(x); f.delete(); } }
