@@ -6,6 +6,7 @@
   const available = ['golden-crane', 'moon-rescue', 'paper-peak'];
   let packs = [], native = {}, imported = {}, online = false, filter = 'all', dialog = null, previousFocus = '';
   let billing = {configured:false,games:{}};
+  let code = {held:false,until:0};      // an access code on this device; the app itself decides what it opens
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const size = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.max(0, Math.ceil(n / 1048576)) + ' MB';
   const state = id => { if (!states.has(id)) states.set(id, {have:-1,busy:false,done:0,total:0,error:'',cancelled:false}); return states.get(id); };
@@ -13,16 +14,20 @@
   const access = id => {
     if(id==='golden-crane')return {owned:true,free:true};
     const a=billing.games?.[id]||{owned:false,available:false};
-    return a.owned&&a.expiresAt!=null&&a.expiresAt<=Date.now()?{...a,owned:false,available:false}:a;
+    const bought=a.owned&&a.expiresAt!=null&&a.expiresAt<=Date.now()?{...a,owned:false,available:false}:a;
+    return !bought.owned&&code.held&&code.until>Date.now()?{...bought,owned:true,byCode:true}:bought;
   };
   function priceLine(id) {
     const a=access(id);
-    return a.free?'Free starter game':a.owned?'Purchased · Re-downloads are free':a.pending?'Purchase pending · Awaiting Google Play confirmation':a.price?a.price+' one-time · Free re-downloads':billing.configured?'One-time unlock · Price unavailable':'US$1.00 one-time · Coming soon';
+    return a.free?'Free starter game':a.byCode?'Open with an access code':a.owned?'Purchased · Re-downloads are free':a.pending?'Purchase pending · Awaiting Google Play confirmation':a.price?a.price+' one-time · Free re-downloads':billing.configured?'One-time unlock · Price unavailable':'US$1.00 one-time · Coming soon';
   }
   function focusSaved(key) { const b = [...document.querySelectorAll('[data-focus]')].find(x => x.dataset.focus === key); if (b && !b.disabled) b.focus({preventScroll:true}); }
   function pull() {
     try { billing=typeof app.billing==='function'?JSON.parse(app.billing()):{configured:false,games:{}}; } catch(e) { billing={configured:false,games:{}}; }
-    $('billing-status').textContent=billing.message||'Golden Crane is free. Moon Rescue and Paper Peak will each be a one-time US$1 purchase.';
+    try { code=typeof app.access==='function'?{held:false,until:0,...JSON.parse(app.access())}:{held:false,until:0}; } catch(e) { code={held:false,until:0}; }
+    $('access-code').hidden=typeof app.accessCode!=='function';
+    $('access-code').textContent=code.held?'Access code is on':'Have an access code?';
+    $('billing-status').textContent=code.held&&code.until<=Date.now()?'Connect to the internet, then choose Refresh library, to check your access code.':billing.message||'Golden Crane is free. Moon Rescue and Paper Peak will each be a one-time US$1 purchase.';
     try {
       const data = JSON.parse(app.installed()), transfers = JSON.parse(app.transfers());
       native = JSON.parse(app.nativeGames()); imported = JSON.parse(app.importedGames());
@@ -140,6 +145,7 @@
     else if(dialog)return;
     else if(b.id==='refresh'){$('connection').textContent='Checking for updates…';b.disabled=true;app.refresh();}
     else if(b.id==='privacy'){if(typeof app.privacy==='function')app.privacy();else location.href='privacy.html';}
+    else if(b.id==='access-code'){if(typeof app.accessCode==='function')app.accessCode();}
     else if(b.id==='restore-purchases'){if(typeof app.restorePurchases==='function')app.restorePurchases();}
     else if(b.id==='all'||b.id==='downloaded'){filter=b.id;render();}
     else if(b.dataset.action)act(b.dataset.id,b.dataset.action);
@@ -153,10 +159,15 @@
     if(e.key==='Enter'||e.key===' '){e.preventDefault();if(e.repeat)return;(document.activeElement?.tagName==='BUTTON'?document.activeElement:candidates[0])?.click();return;}
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
     const current=document.activeElement;if(!candidates.includes(current)){candidates[0]?.focus();return;}
-    const r=current.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    // Left and right stay in the same part of the screen, on the same row if they can. Up and down go to the nearest row.
     const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight',sign=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
-    let best=null,score=Infinity;
-    candidates.forEach(b=>{if(b===current)return;const t=b.getBoundingClientRect(),dx=t.left+t.width/2-x,dy=t.top+t.height/2-y,along=(horizontal?dx:dy)*sign,cross=Math.abs(horizontal?dy:dx);if(along>4){const n=along+cross*3;if(n<score){score=n;best=b;}}});
+    const box=b=>{const r=b.getBoundingClientRect();return{b,top:r.top,bottom:r.bottom,x:r.left+r.width/2,y:r.top+r.height/2};};
+    const part=b=>b.closest('header,nav,.games,footer,.dialog'),sameRow=(p,q)=>p.top<q.bottom&&q.top<p.bottom;
+    const from=box(current),off=t=>(horizontal?t.x-from.x:t.y-from.y)*sign,cross=t=>Math.abs(horizontal?t.y-from.y:t.x-from.x);
+    let choices=candidates.filter(b=>b!==current).map(box).filter(t=>off(t)>4&&(horizontal?part(t.b)===part(current):!sameRow(t,from)));
+    if(horizontal){const row=choices.filter(t=>sameRow(t,from));if(row.length)choices=row;}
+    else if(choices.length){const near=choices.reduce((a,t)=>off(t)<off(a)?t:a);choices=choices.filter(t=>sameRow(t,near));}
+    const best=choices.reduce((a,t)=>!a||off(t)+cross(t)*3<off(a)+cross(a)*3?t:a,null)?.b;
     best?.focus();
   });
   if(!app){$('connection').textContent='Open this library in the Cravan Adventures app.';return;}

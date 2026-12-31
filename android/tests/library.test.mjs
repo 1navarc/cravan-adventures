@@ -137,3 +137,30 @@ test('an expired unacknowledged receipt requires restoration before play',()=>{
  const f=fixture({installed:{'moon-rescue':7},entitlements:unowned({'moon-rescue':{owned:true,expiresAt:Date.now()-1,available:true,price:'$1.00'}})});
  assert.equal(f.button('moon-rescue','play'),null);assert.equal(f.button('moon-rescue','download'),null);assert.equal(f.button('moon-rescue','buy'),null);f.close();
 });
+const nothingBought=()=>({configured:true,message:'Ready',games:{'moon-rescue':{owned:false,available:true,price:'$1.00'},'paper-peak':{owned:false,available:true,price:'$1.00'}}});
+function withCode(f,held,until){f.asked=0;f.w.CravanApp.access=()=>JSON.stringify({held,until});f.w.CravanApp.accessCode=()=>{f.asked++;};f.w.shelf.refreshState();return f;}
+test('the access code button is always visible, and by itself opens nothing',()=>{
+ const f=withCode(fixture({entitlements:nothingBought()}),false,0),b=f.w.document.getElementById('access-code');
+ assert.equal(b.hidden,false);assert.equal(b.textContent,'Have an access code?');b.click();assert.equal(f.asked,1);
+ for(const id of ['moon-rescue','paper-peak']){assert(f.button(id,'buy'));assert(!f.button(id,'download'));assert(!f.button(id,'play'));}
+ f.close();
+});
+test('a current access code opens both paid games without a purchase, and says so',()=>{
+ const f=withCode(fixture({entitlements:nothingBought(),installed:{'paper-peak':99}}),true,Date.now()+1e6);
+ assert(!f.button('moon-rescue','buy'));f.button('moon-rescue','download').click();assert.deepEqual(f.calls.downloads,['moon-rescue']);
+ f.button('paper-peak','play').click();assert.deepEqual(f.calls.played,['paper-peak']);assert.deepEqual(f.calls.purchases,[]);
+ assert.match(f.w.document.querySelector('[data-game="paper-peak"] .price').textContent,/Open with an access code/);
+ assert.equal(f.w.document.getElementById('access-code').textContent,'Access code is on');f.close();
+});
+test('an access code that ended or needs a check closes unpaid games but never bought ones',()=>{
+ const bill=nothingBought();bill.games['paper-peak']={owned:true};
+ const f=withCode(fixture({entitlements:bill,installed:{'moon-rescue':99,'paper-peak':99}}),true,Date.now()-1);
+ assert(!f.button('moon-rescue','play'));assert(f.button('moon-rescue','buy'));assert(f.button('paper-peak','play'));
+ assert.match(f.w.document.getElementById('billing-status').textContent,/check your access code/);
+ withCode(f,false,0);assert(!f.button('moon-rescue','play'));f.button('paper-peak','play').click();assert.deepEqual(f.calls.played,['paper-peak']);
+ assert.match(f.w.document.querySelector('[data-game="paper-peak"] .price').textContent,/Purchased/);f.close();
+});
+test('Restore purchases still works while an access code is on, and an older app without codes hides the button',()=>{
+ const f=withCode(fixture({entitlements:nothingBought()}),true,Date.now()+1e6);f.w.document.getElementById('restore-purchases').click();assert.equal(f.calls.restored,1);f.close();
+ const old=fixture();assert.equal(old.w.document.getElementById('access-code').hidden,true);old.close();
+});

@@ -118,7 +118,7 @@ A library that fits your device
 Choose a world.
 Make room for more.
 
-Golden Crane is free and downloads on your first online visit. At the Google Play launch, unlock Moon Rescue and Paper Peak for US$1 each. Pay once per game, then download it again at no extra charge using the same Google Play account. Each game’s size is shown before downloading.
+Golden Crane is free, and the app asks before downloading it. At the Google Play launch, unlock Moon Rescue and Paper Peak for US$1 each. Pay once per game, then download it again at no extra charge using the same Google Play account. Each game’s size is shown before downloading.
 
 Remove a downloaded game to free space. Your purchased unlock stays with your Google Play account; progress and personal star ratings stay on the device.
 

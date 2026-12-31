@@ -82,6 +82,11 @@ public final class PackStore {
         return text;
     }
 
+    /** The signed access record, exactly as the shelf holds it. AccessPass decides whether to believe it. */
+    public String fetchAccess() throws IOException {
+        return new String(get(base + "access.txt", 8192), StandardCharsets.UTF_8);
+    }
+
     /** The list as last fetched, or null if it never was. */
     public String cachedCatalog() {
         File f = new File(root, "catalog.json");

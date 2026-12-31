@@ -15,6 +15,15 @@ if (playPublicKey) {
     } catch (Exception invalid) { throw new GradleException('CRAVAN_PLAY_PUBLIC_KEY is not a valid RSA public key.') }
 }
 
+// The public half of the access-code key (tools/access-code.py). It can only check codes, never make them, so it may be public.
+def accessKeyFile = rootProject.file('access-public-key.txt')
+def accessPublicKey = accessKeyFile.isFile() ? accessKeyFile.text.replaceAll('\\s', '') : ''
+if (accessPublicKey) {
+    try {
+        java.security.KeyFactory.getInstance('RSA').generatePublic(new java.security.spec.X509EncodedKeySpec(java.util.Base64.decoder.decode(accessPublicKey)))
+    } catch (Exception invalid) { throw new GradleException('android/access-public-key.txt is not a valid RSA public key. Run tools/access-code.py again.') }
+}
+
 android {
     namespace 'com.cravan.adventures'
     compileSdkVersion 'android-37.0'
@@ -46,6 +55,7 @@ android {
         versionName releaseVersion.versionName
         buildConfigField 'String', 'SHELF_URL', "\"${shelf}\""
         buildConfigField 'String', 'PLAY_PUBLIC_KEY', "\"${playPublicKey}\""
+        buildConfigField 'String', 'ACCESS_PUBLIC_KEY', "\"${accessPublicKey}\""
         // plain http is only allowed in the emulator test build
         manifestPlaceholders = [cleartext: shelf.startsWith('http://') ? 'true' : 'false']
     }
@@ -77,6 +87,7 @@ tasks.configureEach {
         doFirst {
             if (!uploadKey || !uploadPassword) throw new GradleException('Set CRAVAN_UPLOAD_KEY and CRAVAN_UPLOAD_PASSWORD to build a signed release.')
             if (!playPublicKey) throw new GradleException('Set CRAVAN_PLAY_PUBLIC_KEY from this app\'s Play Console licensing page. Use assembleQa for an unconfigured device preview.')
+            if (!accessPublicKey) throw new GradleException('Run "python3 tools/access-code.py new" first, so store reviewers can be given an access code.')
             if (shelf != 'https://raw.githubusercontent.com/1navarc/cravan-adventures/main/') throw new GradleException('Release downloads must use the production HTTPS shelf.')
         }
     }

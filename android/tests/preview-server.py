@@ -28,6 +28,7 @@ class Preview(SimpleHTTPRequestHandler):
    mode=parse_qs(url.query).get('billing',['owned'])[0]
    bill={'configured':mode!='unconfigured','message':'TEST PREVIEW — no real purchases or charges.','games':{id:{'owned':mode=='owned','pending':mode=='pending','available':mode not in ['pending','unconfigured'],'price':'$1.00' if mode!='unconfigured' else ''} for id in ['moon-rescue','paper-peak']}}
    fixture+='window.fixtureBilling='+json.dumps(bill)+';CravanApp.billing=()=>JSON.stringify(fixtureBilling);CravanApp.buy=id=>{window.fixtureLastPurchase=id;fixtureBilling.message="TEST ONLY: Google Play checkout requested for "+id+". No charge was made.";shelf.refreshState();};CravanApp.restorePurchases=()=>{fixtureBilling.message="TEST ONLY: purchase restore requested. No Google account was contacted.";shelf.refreshState();};'
+   fixture+='CravanApp.access=()=>localStorage.fixtureCode||"{}";CravanApp.accessCode=()=>{if(localStorage.fixtureCode){if(confirm("PREVIEW: turn the access code off?"))delete localStorage.fixtureCode;}else if(prompt("PREVIEW: type anything to pretend a correct access code was entered"))localStorage.fixtureCode=JSON.stringify({held:true,until:Date.now()+6048e5});shelf.refreshState();};'
    html=html.replace('<head>','<head><base href="/android/app/src/main/assets/library/"><script>'+fixture+'</script>')
    html=html.replace('<body>','<body><aside style="padding:8px 20px;background:#f3d689;color:#14201b;font:700 14px system-ui">Developer preview — simulated storage and billing; no payments</aside>')
    self.send(html);return

@@ -22,9 +22,13 @@ Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is c
 
 Game changes in Golden Crane 0.3, Moon Rescue 0.5 and Paper Peak 0.7: OK on a quiet page repeats the goal, lists missing parts with the level they are in, and names the nearest unexplored path; the same text appears after twelve pages without a discovery. Golden Crane shuffles quiz answers, has a safe spot halfway through the escape with a direction arrow after a miss, and washes any golden crane missed above the river down to Waterfall Steps or Temple Dock. Golden Crane 0.4, Moon Rescue 0.6 and Paper Peak 0.8 follow a playtest: hints stay on the page they were asked on and sit below its own prompt, OK moves a speech along, a waiting character's thing gets a place to look, solved scenes keep the old picture until the new one loads, and the map marks finished places and one-way trails. After editing a game's files run `python3 tools/update-pack.py <id> --name <version>`.
 
+## Access codes
+
+"Have an access code?" at the bottom of the library opens the paid games for people who must see the whole app, such as store reviewers. See [docs/REVIEWER-ACCESS.md](docs/REVIEWER-ACCESS.md).
+
 ## Android build
 
-Current source: `com.cravan.adventures`, version code 32, version `1.3.3`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
+Current source: `com.cravan.adventures`, version code 33, version `1.3.4`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
@@ -51,6 +55,8 @@ javac -d /path/to/scratch/java-tests \
   android/tests/PackStoreTest.java android/tests/HtmlCompatibilityTest.java \
   android/tests/LiveDownloadTest.java
 java -cp /path/to/scratch/java-tests PackStoreTest "$PWD"
+javac -d /path/to/scratch/access-tests android/app/src/main/java/com/cravan/adventures/{AccessPass,PackStore}.java android/tests/AccessPassTest.java
+java -cp /path/to/scratch/access-tests AccessPassTest "$PWD"   # also runs tools/access-code.py in a pretend project
 java -cp /path/to/scratch/java-tests HtmlCompatibilityTest "$PWD" /path/to/scratch/repaired-html
 java -cp /path/to/scratch/java-tests LiveDownloadTest
 java -cp /path/to/scratch/java-tests com.cravan.adventures.ControlLayoutTest

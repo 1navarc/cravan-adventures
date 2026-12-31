@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
     private boolean television;
     private PackStore store;
     private GameBilling billing;
+    private GameAccess access;
     private volatile boolean inGame;
     private final ExecutorService downloads = Executors.newSingleThreadExecutor();   // one adventure at a time; the rest wait their turn
     private final ExecutorService small = Executors.newSingleThreadExecutor();
@@ -79,6 +80,10 @@ public class MainActivity extends Activity {
     private android.content.SharedPreferences progress() { return getSharedPreferences("retained_progress", MODE_PRIVATE); }
     private static boolean readyGame(String id) {
         return "golden-crane".equals(id) || "moon-rescue".equals(id) || "paper-peak".equals(id);
+    }
+    /** Bought through Google Play, free, or opened by a current access code. Every download and every start asks this. */
+    private boolean unlocked(String id) {
+        return (billing != null && billing.owns(id)) || (access != null && access.opens(id));
     }
     private void removeReady(String id) {
         store.remove(id);
@@ -141,6 +146,7 @@ public class MainActivity extends Activity {
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         hideBars();
         createWeb();
+        access = new GameAccess(this, store, small, () -> js("window.shelf&&shelf.refreshState()"));
         billing = new GameBilling(this, () -> js("window.shelf&&shelf.refreshState()"));
         showShelf();
     }
@@ -387,6 +393,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void restorePurchases() {
             runOnUiThread(() -> { if (!inGame && billing != null) billing.refresh(true); });
         }
+        @JavascriptInterface public String access() { return access == null ? "{}" : access.state(); }
+        @JavascriptInterface public void accessCode() {
+            runOnUiThread(() -> { if (!inGame && access != null) access.ask(); });
+        }
         @JavascriptInterface public String base() { return BuildConfig.SHELF_URL; }
         @JavascriptInterface public String device() { return television ? "tv" : "tablet"; }
         @JavascriptInterface public String cached() {
@@ -447,6 +457,7 @@ public class MainActivity extends Activity {
         /** Fetches the list of adventures; with no internet, hands back the list as last seen. */
         @JavascriptInterface public void refresh() {
             if (inGame) return;
+            runOnUiThread(() -> { if (access != null) access.refresh(); });
             small.execute(() -> {
                 try {
                     String text = store.fetchCatalog();
@@ -487,7 +498,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void download(final String id, final String path) {
             if (!("packs/" + id + "/").equals(path)) return;
             if (inGame || !readyGame(id) || cancels.containsKey(id)) return;
-            if (billing == null || !billing.owns(id)) {
+            if (!unlocked(id)) {
                 js("window.shelf&&shelf.onError(" + q(id) + ",'Unlock this game through Google Play before downloading, or restore a previous purchase.')");
                 return;
             }
@@ -501,7 +512,7 @@ public class MainActivity extends Activity {
                 final long[] told = {0};
                 try {
                     if (cancel.get()) throw new PackStore.Cancelled();
-                    if (!billing.owns(id)) throw new IllegalStateException("Purchase no longer available");
+                    if (!unlocked(id)) throw new IllegalStateException("Purchase no longer available");
                     int v = store.install(id, path, (done, total) -> {
                         transferProgress.put(id, new long[]{done, total});
                         long now = System.currentTimeMillis();
@@ -543,7 +554,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void play(final String id) {
             if (inGame || !readyGame(id) || cancels.containsKey(id)) return;
-            if (billing == null || !billing.owns(id)) {
+            if (!unlocked(id)) {
                 js("window.shelf&&shelf.onError(" + q(id) + ",'Unlock this game or restore your Google Play purchase to play.')");
                 return;
             }
@@ -630,7 +641,8 @@ public class MainActivity extends Activity {
         else { web.onResume(); web.evaluateJavascript(AUDIO_FOREGROUND, null); }
         hideBars();
         if (billing != null) billing.refresh(false);
+        if (access != null) access.refresh();
         if (!inGame) js("window.shelf&&shelf.refreshState()");
     }
-    @Override protected void onDestroy() { if (billing != null) billing.close(); for (AtomicBoolean c : cancels.values()) c.set(true); downloads.shutdownNow(); small.shutdownNow(); if (web != null) { root.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { if (billing != null) billing.close(); if (access != null) access.close(); for (AtomicBoolean c : cancels.values()) c.set(true); downloads.shutdownNow(); small.shutdownNow(); if (web != null) { root.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
 }
