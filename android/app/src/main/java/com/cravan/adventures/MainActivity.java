@@ -459,7 +459,18 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** First online library visit starts the starter game once; cancellation/removal stays respected. */
+        /** Whether to ask about the free starter game: only until the question is answered, and never when it is already here. */
+        @JavascriptInterface public boolean offerDefault() {
+            return !inGame && !getSharedPreferences("library_setup", MODE_PRIVATE).getBoolean("golden_crane_default_started_v1", false)
+                    && store.installedVersion("golden-crane") < 0 && builtinVersion("golden-crane") < 0 && !cancels.containsKey("golden-crane");
+        }
+
+        /** "Not now": do not ask again. The game stays in the library with its own Download button. */
+        @JavascriptInterface public void declineDefault() {
+            getSharedPreferences("library_setup", MODE_PRIVATE).edit().putBoolean("golden_crane_default_started_v1", true).apply();
+        }
+
+        /** Called when someone agrees to the starter download. It happens once; cancellation and removal stay respected. */
         @JavascriptInterface public void downloadDefault() {
             synchronized (defaultDownloadLock) {
                 if (inGame) return;

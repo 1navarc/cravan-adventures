@@ -1,6 +1,6 @@
 # Cravan Adventures
 
-The main Cravan Adventures Android app currently offers three ready games. Golden Crane downloads automatically on the first online library visit; Moon Rescue and Paper Peak are US$1 one-time Google Play unlocks, with free re-downloads. Installed games work offline. Cancelling, removing, or finishing the starter download prevents future automatic attempts; it can still be downloaded manually. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
+The main Cravan Adventures Android app currently offers three ready games. On the first online library visit the app asks once whether to download Golden Crane, the free starter; Moon Rescue and Paper Peak are US$1 one-time Google Play unlocks, with free re-downloads. Installed games work offline. Whatever the answer, it does not ask again; the game can still be downloaded from its card. Each game can be updated or removed independently. Removing a pack keeps its WebView saved progress and device-local ratings; clearing the main app's data or uninstalling it removes those saves.
 
 ## Getting the app
 
@@ -10,7 +10,7 @@ The Android app is in `android/`. It supports touch on tablets (including Samsun
 
 ## Games
 
-- The Temple of the Golden Crane — automatic starter download (70 MB)
+- The Temple of the Golden Crane — free starter, offered on the first visit (70 MB)
 - Moon Rescue — US$1 one-time unlock; optional download (65 MB)
 - Paper Peak — US$1 one-time unlock; optional download (65 MB)
 
@@ -20,9 +20,11 @@ Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is c
 
 `catalog.json` describes the packs. Each `packs/<id>/manifest.txt` lists SHA-1 hashes and byte lengths. The downloader verifies every file before activating a pack, retains completed files when cancelled, reuses unchanged files during updates, and can recover the previous game after an interrupted update swap. Public downloads remain at `https://raw.githubusercontent.com/1navarc/cravan-adventures/main/`.
 
+Game changes in Golden Crane 0.3, Moon Rescue 0.5 and Paper Peak 0.7: OK on a quiet page repeats the goal, lists missing parts with the level they are in, and names the nearest unexplored path; the same text appears after twelve pages without a discovery. Golden Crane shuffles quiz answers, has a safe spot halfway through the escape with a direction arrow after a miss, and washes any golden crane missed above the river down to Waterfall Steps or Temple Dock. After editing a game's files run `python3 tools/update-pack.py <id> --name <version>`.
+
 ## Android build
 
-Current source: `com.cravan.adventures`, version code 31, version `1.3.2`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
+Current source: `com.cravan.adventures`, version code 32, version `1.3.3`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
@@ -54,7 +56,7 @@ java -cp /path/to/scratch/java-tests LiveDownloadTest
 java -cp /path/to/scratch/java-tests com.cravan.adventures.ControlLayoutTest
 ```
 
-The Java checks exercise real pack downloads, corruption rejection, cancellation/resume, update reuse, interruption recovery, removal, and all seven manifests. The library interaction suite covers the three-game allowlist, old cached catalogs, one-time starter downloads, offline state, download progress, cancellation, removal, ratings, and invalid catalogs. Map animation tests cover dragging, edge limits, cancelled gestures, smooth retargeting, and reduced motion.
+The Java checks exercise real pack downloads, corruption rejection, cancellation/resume, update reuse, interruption recovery, removal, and all seven manifests. The library interaction suite covers the three-game allowlist, old cached catalogs, the one-time starter offer, offline state, download progress, cancellation, removal, ratings, and invalid catalogs. Map animation tests cover dragging, edge limits, cancelled gestures, smooth retargeting, and reduced motion.
 
 For browser layout/gameplay checks, run:
 
@@ -86,4 +88,4 @@ For a device-only QA update that preserves the existing development signature, `
 
 The app includes an offline Privacy & support page with the operator details from https://www.cravan.com/privacy. Its Adventures-specific public URL, hosting/data-safety review, exact age bands, content rating, asset rights, listing images and Play testing/account requirements must still be completed before production submission. The signed 1.3.1 (30) bundle is live on the Play internal-test track; both USD 1.00 products are active and the owner-confirmed tester has license-test access. Galaxy installation and purchase testing remain pending. The app has not been released to production.
 
-Ready game packs now include Fredoka and Nunito fonts with their SIL Open Font License files, so gameplay no longer contacts Google Fonts. Golden Crane pack 5, Moon Rescue pack 7 and Paper Peak pack 9 retain the same save locations.
+Ready game packs now include Fredoka and Nunito fonts with their SIL Open Font License files, so gameplay no longer contacts Google Fonts. Golden Crane pack 6, Moon Rescue pack 8 and Paper Peak pack 10 retain the same save locations.

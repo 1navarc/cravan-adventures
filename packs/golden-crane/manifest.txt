@@ -1,6 +1,6 @@
 cravan-pack 1
 id golden-crane
-version 5
+version 6
 b92d6e0c3bb52e8762a176f35d935a1faa351e9b 81964 audio/barbara_again.mp3
 0f11875a5d6a611bbad576060a90fadd9828e3aa 175168 audio/barbara_board.mp3
 3ff66e71d1100c244bbd8ac805ae6cb6f660fb10 140896 audio/barbara_bye.mp3
@@ -93,7 +93,7 @@ b5aae0d66ecc65bdf9ea5abc33d182cb3bca1388 82799 audio/pepper_eyes_2.mp3
 0a0b2cfae1cb525dfc3a964a46fb70f411fa5073 56050 audio/pepper_fake.mp3
 0f83eccbd9ad529de28741c0f4782b32e609770c 81546 audio/pepper_fountain.mp3
 f8ddf08508c96e0aba2b8b3fdbd4a2f34032cbe2 93666 audio/pepper_gallery.mp3
-3d2e19361e4bf088330063d7e052faff6c0300ea 86561 audio/pepper_gap.mp3
+7c261c005014a5984702d917abe39715f2dca38d 93041 audio/pepper_gap.mp3
 2ced041d7e10334c391018cb17dbef6196cf3a75 92831 audio/pepper_gate_first.mp3
 897132784c716c768b80fbcec38e80185c9ac81f 73186 audio/pepper_gate_shut.mp3
 45423df65f0b6ba1cc04d9199a23a7c3a2805e6e 176840 audio/pepper_ghost.mp3
@@ -156,7 +156,7 @@ e8e11db09178b1f0c77fa53c521c6ab11b2b6e36 86143 audio/pepper_spiral.mp3
 b22bae8961cb920564623e2d44ec4279de254312 91159 audio/pepper_stone_again.mp3
 0cf2ec56fc77b2d274beb85923e19cc296bb5bcc 135880 audio/pepper_stone_first.mp3
 5b0251ad95f274e73365ca3dcc098ae0c33ea452 163884 audio/pepper_stone_read.mp3
-8ef21bc7c2e781125a3e13e03effe0e4595958b4 79456 audio/pepper_swing.mp3
+7d9a93dae35594b1dc524323d09c2e3e4f813a44 63783 audio/pepper_swing.mp3
 65211cc709c9942799c7cc52a0105e1aca9a0ba9 173915 audio/pepper_thicket.mp3
 acb7431b7db1cc3552954f9bc150508982ebcf94 95338 audio/pepper_throne.mp3
 7371a3358d25c6db802363c96d16e60f6d4b053f 139642 audio/pepper_tiles_first.mp3
@@ -383,6 +383,6 @@ b7d25700ccefcc07cf505dd6a26e291013ac8e92 96028 img/port_barbara.webp
 dd6d7d90a1e281e9840c3d03f5246c23a07930d7 108768 img/port_granface.webp
 1c51ff89e21ef32265da0986bafebbf08a210807 75072 img/port_pepper.webp
 49ddcedf6483b780e797af7173c2bb12d75f01d3 95076 img/port_rex.webp
-e31a55102a3695698f00dc866858f6de1917b86f 330674 index.html
+9b7d870f24df0b1bb83b9261d490ab4ad9a0a752 333616 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
 10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js

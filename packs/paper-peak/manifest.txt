@@ -1,6 +1,6 @@
 cravan-pack 1
 id paper-peak
-version 9
+version 10
 2bd453807adce4f440095619c4358c0f60b0ba74 89893 audio/biggs_after.mp3
 8cafa552dec3c2c6a507b34c17d2b2adba31c9fc 156349 audio/biggs_first.mp3
 423e716aa55e887b45b80b718a57224a9ee43a02 170560 audio/biggs_give.mp3
@@ -24,6 +24,7 @@ c4646e863dc12d3149e543a06f88145a3c59713a 128346 audio/crinkle_balloon_fail.mp3
 b7fc5e34b23e7fdb533cef23ae1859d2148c7445 205250 audio/crinkle_balloon_need.mp3
 8e0a59c7f2b4c80d7bfa4886c44e8e574b930869 102850 audio/crinkle_balloon_ready.mp3
 5df488688236a8ef00d0c4975874bb5dbc1e16b7 139631 audio/crinkle_balloon_win.mp3
+52159624f25538d15e3982b78053679e8c1c60f4 70575 audio/crinkle_cave.mp3
 05a3ab4d7c2a18294368453efd8eea6e12be7177 111627 audio/crinkle_flag.mp3
 3e5daf70fadff4899a6a70a2113f974965019b87 102850 audio/crinkle_hint_key.mp3
 3c14dd4add3072af69e9d4e8fcc536762d8a227f 94909 audio/crinkle_hint_lantern.mp3
@@ -40,7 +41,7 @@ d86a2b2c91680228e34d0c65aaa0ae0a1b5a8b49 112881 audio/crinkle_lock_cave.mp3
 f57f830f10fa72948fdd016d331541752b46f322 86132 audio/crinkle_lock_snow.mp3
 be74905f4fca48226b6cf3b12771b13f17f9f6c2 111627 audio/crinkle_lock_waterfall.mp3
 9ae05f4b27e724549e13c711f2f5cbe4e2be7b3e 79444 audio/crinkle_locked.mp3
-3c12561ecdd9c206bbb06c3957507d3a72ec49c4 96163 audio/crinkle_map.mp3
+71b80870aa55f235072859fe52295f2cf2330314 60126 audio/crinkle_map.mp3
 55df192e5d4387504cca22e2250d550f5b7b71d7 61890 audio/crinkle_pickup_1.mp3
 1ce3e4447a4a7a20d0d9b72fe93c42f7c8acb78a 81116 audio/crinkle_pickup_2.mp3
 c96485666fcde20df71c513e2def25964cb1cca1 65652 audio/crinkle_pickup_3.mp3
@@ -293,6 +294,6 @@ e3532e85179cd10b745fafb275814b9b3cc744ee 216316 img/p89.webp
 f5979aba99badc4bcee68e27f51c62dc03fb16ab 346534 img/p97.webp
 40296131d104158bc3ff033db9ed0fbdbe946fc1 219606 img/p98.webp
 08b4b631ba01fe2549fc72f30bcc2b667deb2ef6 241972 img/p99.webp
-24f33987f3f8809f217ecd8415d71cf87304f43d 181980 index.html
+760a1f879849c6ddb7f395a958d45f7c83105283 185017 index.html
 51a366133254958583c6b1dc2d7c4a2842638050 333884 rating-backdrop.webp
 10f4cfcf04664967fb9b27ee266c296a147ccbd9 3290 rating.js

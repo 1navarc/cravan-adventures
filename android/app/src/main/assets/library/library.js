@@ -77,10 +77,24 @@
     el.querySelector('progress').value=s.total?Math.max(0,Math.min(100,100*s.done/s.total)):0;
     el.querySelector('span').textContent=s.total?size(s.done)+' / '+size(s.total):'Waiting to download…';
   }
+  // Shown once, on the first online visit. Nothing large is downloaded until someone agrees to it.
+  function offerStarter(p) {
+    dialog='starter';previousFocus='golden-crane-download';
+    $('dialog-eyebrow').textContent='YOUR FREE STARTER GAME';
+    $('dialog-title').textContent='Download '+p.title+'?';
+    $('dialog-text').textContent='It is free and takes '+size(p.bytes)+'. Wi-Fi is best. After it downloads you can play without internet.';
+    $('keep').textContent='Not now';$('remove').textContent='Download';
+    $('keep').className='quiet';$('remove').className='primary';
+    openDialog($('remove'));
+  }
+  function openDialog(first) {
+    $('veil').hidden=false;document.querySelector('main').inert=true;document.querySelector('header').inert=true;first.focus();
+  }
   function closeDialog(remove) {
     if(!dialog)return;const id=dialog;dialog=null;$('veil').hidden=true;
     document.querySelector('main').inert=false;document.querySelector('header').inert=false;
-    if(remove){state(id).error='';app.remove(id);}
+    if(id==='starter'){if(remove)app.downloadDefault();else app.declineDefault();}
+    else if(remove){state(id).error='';app.remove(id);}
     pull();render();focusSaved(previousFocus);
   }
   function act(id,action) {
@@ -95,7 +109,9 @@
       dialog=id;previousFocus=id+'-remove';
       $('dialog-title').textContent='Remove '+p.title+'?';
       $('dialog-text').textContent='This frees the game’s storage. Your saved progress and ratings stay on this device. Any purchased unlock stays yours; re-download using the same Google Play account at no extra charge.';
-      $('veil').hidden=false;document.querySelector('main').inert=true;document.querySelector('header').inert=true;$('keep').focus();
+      $('dialog-eyebrow').textContent='MAKE ROOM FOR MORE';$('keep').textContent='Keep game';$('remove').textContent='Remove game';
+      $('keep').className='primary';$('remove').className='danger';
+      openDialog($('keep'));
     }
   }
   window.shelf={
@@ -107,8 +123,8 @@
         packs=valid.sort((a,b)=>available.indexOf(a.id)-available.indexOf(b.id));online=!!isOnline;
         $('connection').textContent=online?'Library up to date':'Offline · Downloaded games are ready';
       } catch(e) {online=false;$('connection').textContent='Library unavailable. Check your connection and refresh.';}
-      if(online&&pack('golden-crane')&&typeof app.downloadDefault==='function')app.downloadDefault();
       $('refresh').disabled=false;pull();render();
+      if(online&&!dialog&&!CravanRating.active()&&pack('golden-crane')&&typeof app.offerDefault==='function'&&app.offerDefault())offerStarter(pack('golden-crane'));
     },
     onProgress(id,done,total){const s=state(id);const wasBusy=s.busy;Object.assign(s,{busy:true,done,total});if(!wasBusy)render();else updateProgress(id);},
     onDone(id,v){Object.assign(state(id),{busy:false,have:v,error:'',cancelled:false});pull();render();},

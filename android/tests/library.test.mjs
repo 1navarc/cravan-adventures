@@ -10,6 +10,7 @@ function fixture({online=true,installed={'golden-crane':3},busy={},setup={starte
   w.CravanApp={billing:()=>JSON.stringify(entitlements),buy:id=>calls.purchases.push(id),restorePurchases:()=>{calls.restored++;},device:()=>'tablet',base:()=>'',coverUrl:()=>'',cached:()=>JSON.stringify(cached),
     installed:()=>JSON.stringify({packs:installed,busy:Object.keys(busy),free:2e9}),transfers:()=>JSON.stringify(busy),nativeGames:()=>JSON.stringify(native),importedGames:()=>'{}',
     refresh:()=>w.shelf.onCatalog(catalog,online),play:id=>calls.played.push(id),playNative:id=>calls.played.push(id),
+    offerDefault:()=>!setup.started&&installed['golden-crane']==null&&!busy['golden-crane'],declineDefault:()=>{setup.started=true;},
     downloadDefault:()=>{if(setup.started)return;setup.started=true;if(installed['golden-crane']!=null||busy['golden-crane'])return;calls.downloads.push('golden-crane');busy['golden-crane']={done:0,total:0};},
     download:id=>{calls.downloads.push(id);busy[id]={done:0,total:0};},cancel:id=>calls.cancelled.push(id),
     remove:id=>{calls.removed.push(id);delete installed[id];},exit:()=>{calls.exited=true;}};
@@ -35,17 +36,29 @@ test('unready games stay hidden even with an old cached or refreshed catalog',()
  assert.deepEqual([...f.w.document.querySelectorAll('.card')].map(c=>c.dataset.game),['golden-crane','moon-rescue','paper-peak']);
  f.w.shelf.onCatalog(old,true);assert.equal(f.w.document.querySelectorAll('.card').length,3);f.close();
 });
-test('first online connection downloads Golden Crane once, and cancelling survives reopening',()=>{
+test('first online visit asks before downloading Golden Crane, and cancelling survives reopening',()=>{
  const setup={started:false},f=fixture({online:false,installed:{},setup});
  assert.deepEqual(f.calls.downloads,[]);assert.equal(setup.started,false);
- f.w.shelf.onCatalog(catalog,true);assert.deepEqual(f.calls.downloads,['golden-crane']);assert(f.button('golden-crane','cancel'));
+ assert.equal(f.w.document.getElementById('veil').hidden,true);
+ f.w.shelf.onCatalog(catalog,true);assert.deepEqual(f.calls.downloads,[]);assert.equal(f.w.document.getElementById('veil').hidden,false);
+ assert.match(f.w.document.getElementById('dialog-text').textContent,/70 MB/);
+ f.w.document.getElementById('remove').click();assert.deepEqual(f.calls.downloads,['golden-crane']);assert.deepEqual(f.calls.removed,[]);assert(f.button('golden-crane','cancel'));
  f.w.shelf.onCatalog(catalog,true);assert.equal(f.calls.downloads.length,1);
  f.button('golden-crane','cancel').click();delete f.busy['golden-crane'];f.w.shelf.onCancelled('golden-crane');
  f.w.shelf.onCatalog(catalog,true);assert.equal(f.calls.downloads.length,1);f.close();
  const reopened=fixture({installed:{},setup});assert.deepEqual(reopened.calls.downloads,[]);reopened.close();
 });
-test('an installed or deliberately removed starter game is not downloaded again',()=>{
- const setup={started:false},f=fixture({setup});assert.deepEqual(f.calls.downloads,[]);assert.equal(setup.started,true);
+test('Not now, or Back, declines the starter download for good and leaves its Download button',()=>{
+ for(const answer of ['keep','back']){
+  const setup={started:false},f=fixture({installed:{},setup});assert.equal(f.w.document.getElementById('veil').hidden,false);
+  if(answer==='keep')f.w.document.getElementById('keep').click();else assert(f.w.shelf.back());
+  assert.equal(setup.started,true);f.w.shelf.onCatalog(catalog,true);
+  assert.equal(f.w.document.getElementById('veil').hidden,true);assert.deepEqual(f.calls.downloads,[]);
+  f.button('golden-crane','download').click();assert.deepEqual(f.calls.downloads,['golden-crane']);f.close();
+ }
+});
+test('an installed or deliberately removed starter game is not offered or downloaded again',()=>{
+ const setup={started:false},f=fixture({setup});assert.deepEqual(f.calls.downloads,[]);assert.equal(f.w.document.getElementById('veil').hidden,true);setup.started=true;
  f.button('golden-crane','remove').click();f.w.document.getElementById('remove').click();
  f.w.shelf.onCatalog(catalog,true);assert.deepEqual(f.calls.downloads,[]);assert(f.button('golden-crane','download'));f.close();
 });

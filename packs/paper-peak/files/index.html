@@ -155,6 +155,8 @@ button{font:inherit;color:inherit}
 }
 .sub b{font-family:var(--font-display);font-weight:600;color:#b4571f;margin-right:.45em}
 .sub[hidden],.hint[hidden],.toast[hidden],.pack[hidden]{display:none}
+.toast.goal{left:50%;top:13%;transform:translateX(-50%);z-index:8;max-width:64%;padding:.55em 1.1em;border-radius:12px;text-align:center;white-space:pre-line;line-height:1.35;font-weight:700;font-size:clamp(14px,1.9cqw,28px)}
+.toast.goal.low{top:auto;bottom:26%}
 .hint{
   position:absolute;left:50%;top:13%;transform:translateX(-50%);background:rgba(20,48,43,.88);color:var(--paper);
   border-radius:999px;padding:.3em .95em;font-weight:700;font-size:clamp(12px,1.5cqw,16px);white-space:nowrap;
@@ -682,7 +684,7 @@ function itemCanvas(c,sh){
 var LINES={
   crinkle_intro:{who:"Crinkle",text:"Oh! A hiker! I'm Crinkle. I'm a crane, I'm made of paper, and I am coming with you. To the summit!"},
   crinkle_howto:{who:"Crinkle",text:"Use the arrows to walk. Press OK to talk, grab things and build. If a way is blocked, there's usually a clever way around it."},
-  crinkle_map:{who:"Crinkle",text:"A trail map! Now we can see where we've been. Press Back to open it."},
+  crinkle_map:{who:"Crinkle",text:"A trail map! Now we can see where we've been."},
   crinkle_pickup_1:{who:"Crinkle",text:"Ooh. That's going in the pack."},
   crinkle_wall_1:{who:"Crinkle",text:"Nope. Solid paper."},
   crinkle_wall_2:{who:"Crinkle",text:"Can't go that way. I checked. With my face."},
@@ -743,6 +745,7 @@ var LINES={
   stilts_first_have:{who:"Stilts",text:"Shh. You'll scare the fish. I see you found the willow's rope. Splendid. Now hush."},
   crinkle_lock_waterfall:{who:"Crinkle",text:"Through the waterfall? I am made of PAPER. We need something to keep the water off."},
   crinkle_lock_snow:{who:"Crinkle",text:"That is a lot of snow. We need something to dig with."},
+  crinkle_cave:{who:"Crinkle",text:"I know a cave by the lake that was much too dark for us."},
   crinkle_hint_lantern:{who:"Crinkle",text:"A lantern! I know a cave by the lake that was much too dark for us."},
   crinkle_hint_umbrella:{who:"Crinkle",text:"An umbrella. Now we can get behind that big waterfall without me turning to mush."},
   crinkle_zone3:{who:"Crinkle",text:"Thunderfold Gorge! It's loud, it's wet, and I am made of paper. Stay close."},
@@ -820,7 +823,7 @@ var LINES={
 };
 var STANDIN={Crinkle:{voice:"airy",rate:1.15},Nibbles:{voice:"rounded",rate:1},Brenda:{voice:"airy",rate:1.05},Stilts:{voice:"rounded",rate:.9},Mossy:{voice:"rounded",rate:.8},Jack:{voice:"airy",rate:1.2},Sal:{voice:"rounded",rate:.9},Grumbleton:{voice:"rounded",rate:.8},Slip:{voice:"airy",rate:1.3}};
 /* recorded takes that ship with the game: line or sound name -> file */
-var AUDIO=/*AUDIO*/{biggs_after:"audio/biggs_after.mp3",biggs_first:"audio/biggs_first.mp3",biggs_give:"audio/biggs_give.mp3",biggs_return_1:"audio/biggs_return_1.mp3",biggs_return_2:"audio/biggs_return_2.mp3",blink_after:"audio/blink_after.mp3",blink_first:"audio/blink_first.mp3",blink_return_1:"audio/blink_return_1.mp3",blink_return_2:"audio/blink_return_2.mp3",brenda_after:"audio/brenda_after.mp3",brenda_first:"audio/brenda_first.mp3",brenda_give:"audio/brenda_give.mp3",brenda_return_1:"audio/brenda_return_1.mp3",brenda_return_2:"audio/brenda_return_2.mp3",bruce_after:"audio/bruce_after.mp3",bruce_first:"audio/bruce_first.mp3",bruce_return_1:"audio/bruce_return_1.mp3",bruce_return_2:"audio/bruce_return_2.mp3",crinkle_balloon_choice:"audio/crinkle_balloon_choice.mp3",crinkle_balloon_fail:"audio/crinkle_balloon_fail.mp3",crinkle_balloon_need:"audio/crinkle_balloon_need.mp3",crinkle_balloon_ready:"audio/crinkle_balloon_ready.mp3",crinkle_balloon_win:"audio/crinkle_balloon_win.mp3",crinkle_flag:"audio/crinkle_flag.mp3",crinkle_hint_key:"audio/crinkle_hint_key.mp3",crinkle_hint_lantern:"audio/crinkle_hint_lantern.mp3",crinkle_hint_umbrella:"audio/crinkle_hint_umbrella.mp3",crinkle_howto:"audio/crinkle_howto.mp3",crinkle_intro:"audio/crinkle_intro.mp3",crinkle_lift_choice:"audio/crinkle_lift_choice.mp3",crinkle_lift_fail:"audio/crinkle_lift_fail.mp3",crinkle_lift_need:"audio/crinkle_lift_need.mp3",crinkle_lift_ready:"audio/crinkle_lift_ready.mp3",crinkle_lift_win:"audio/crinkle_lift_win.mp3",crinkle_lock_boathouse:"audio/crinkle_lock_boathouse.mp3",crinkle_lock_cave:"audio/crinkle_lock_cave.mp3",crinkle_lock_snow:"audio/crinkle_lock_snow.mp3",crinkle_lock_waterfall:"audio/crinkle_lock_waterfall.mp3",crinkle_locked:"audio/crinkle_locked.mp3",crinkle_map:"audio/crinkle_map.mp3",crinkle_pickup_1:"audio/crinkle_pickup_1.mp3",crinkle_pickup_2:"audio/crinkle_pickup_2.mp3",crinkle_pickup_3:"audio/crinkle_pickup_3.mp3",crinkle_raft_choice:"audio/crinkle_raft_choice.mp3",crinkle_raft_fail:"audio/crinkle_raft_fail.mp3",crinkle_raft_need:"audio/crinkle_raft_need.mp3",crinkle_raft_ready:"audio/crinkle_raft_ready.mp3",crinkle_raft_win:"audio/crinkle_raft_win.mp3",crinkle_siphon_choice:"audio/crinkle_siphon_choice.mp3",crinkle_siphon_fail:"audio/crinkle_siphon_fail.mp3",crinkle_siphon_need:"audio/crinkle_siphon_need.mp3",crinkle_siphon_ready:"audio/crinkle_siphon_ready.mp3",crinkle_siphon_win:"audio/crinkle_siphon_win.mp3",crinkle_summit:"audio/crinkle_summit.mp3",crinkle_wall_1:"audio/crinkle_wall_1.mp3",crinkle_wall_2:"audio/crinkle_wall_2.mp3",crinkle_wheel_choice:"audio/crinkle_wheel_choice.mp3",crinkle_wheel_fail:"audio/crinkle_wheel_fail.mp3",crinkle_wheel_need:"audio/crinkle_wheel_need.mp3",crinkle_wheel_ready:"audio/crinkle_wheel_ready.mp3",crinkle_wheel_win:"audio/crinkle_wheel_win.mp3",crinkle_zone2:"audio/crinkle_zone2.mp3",crinkle_zone3:"audio/crinkle_zone3.mp3",crinkle_zone4:"audio/crinkle_zone4.mp3",crinkle_zone5:"audio/crinkle_zone5.mp3",drizzle_after:"audio/drizzle_after.mp3",drizzle_first:"audio/drizzle_first.mp3",drizzle_return_1:"audio/drizzle_return_1.mp3",drizzle_return_2:"audio/drizzle_return_2.mp3",gruff_after:"audio/gruff_after.mp3",gruff_first:"audio/gruff_first.mp3",gruff_return_1:"audio/gruff_return_1.mp3",gruff_return_2:"audio/gruff_return_2.mp3",grumbleton_after:"audio/grumbleton_after.mp3",grumbleton_first:"audio/grumbleton_first.mp3",grumbleton_give:"audio/grumbleton_give.mp3",grumbleton_return_1:"audio/grumbleton_return_1.mp3",grumbleton_return_2:"audio/grumbleton_return_2.mp3",jack_after:"audio/jack_after.mp3",jack_first:"audio/jack_first.mp3",jack_first_have:"audio/jack_first_have.mp3",jack_return_1:"audio/jack_return_1.mp3",jack_return_2:"audio/jack_return_2.mp3",mossy_after:"audio/mossy_after.mp3",mossy_first:"audio/mossy_first.mp3",mossy_return_1:"audio/mossy_return_1.mp3",mossy_return_2:"audio/mossy_return_2.mp3",mountain_first:"audio/mountain_first.mp3",mountain_return_1:"audio/mountain_return_1.mp3",nibbles_after:"audio/nibbles_after.mp3",nibbles_first:"audio/nibbles_first.mp3",nibbles_first_have:"audio/nibbles_first_have.mp3",nibbles_return_1:"audio/nibbles_return_1.mp3",nibbles_return_2:"audio/nibbles_return_2.mp3",penny_after:"audio/penny_after.mp3",penny_first:"audio/penny_first.mp3",penny_give:"audio/penny_give.mp3",penny_return_1:"audio/penny_return_1.mp3",penny_return_2:"audio/penny_return_2.mp3",ribbit_after:"audio/ribbit_after.mp3",ribbit_first:"audio/ribbit_first.mp3",ribbit_give:"audio/ribbit_give.mp3",ribbit_return_1:"audio/ribbit_return_1.mp3",ribbit_return_2:"audio/ribbit_return_2.mp3",sal_after:"audio/sal_after.mp3",sal_first:"audio/sal_first.mp3",sal_return_1:"audio/sal_return_1.mp3",sal_return_2:"audio/sal_return_2.mp3",slip_after:"audio/slip_after.mp3",slip_first:"audio/slip_first.mp3",slip_give:"audio/slip_give.mp3",slip_return_1:"audio/slip_return_1.mp3",slip_return_2:"audio/slip_return_2.mp3",snoozy_after:"audio/snoozy_after.mp3",snoozy_first:"audio/snoozy_first.mp3",snoozy_give:"audio/snoozy_give.mp3",snoozy_return_1:"audio/snoozy_return_1.mp3",snoozy_return_2:"audio/snoozy_return_2.mp3",sparkler_after:"audio/sparkler_after.mp3",sparkler_first:"audio/sparkler_first.mp3",sparkler_give:"audio/sparkler_give.mp3",sparkler_return_1:"audio/sparkler_return_1.mp3",sparkler_return_2:"audio/sparkler_return_2.mp3",stilts_after:"audio/stilts_after.mp3",stilts_first:"audio/stilts_first.mp3",stilts_first_have:"audio/stilts_first_have.mp3",stilts_return_1:"audio/stilts_return_1.mp3",stilts_return_2:"audio/stilts_return_2.mp3",whistler_after:"audio/whistler_after.mp3",whistler_first:"audio/whistler_first.mp3",whistler_return_1:"audio/whistler_return_1.mp3",whistler_return_2:"audio/whistler_return_2.mp3",yolanda_after:"audio/yolanda_after.mp3",yolanda_first:"audio/yolanda_first.mp3",yolanda_give:"audio/yolanda_give.mp3",yolanda_return_1:"audio/yolanda_return_1.mp3",yolanda_return_2:"audio/yolanda_return_2.mp3"}/*END*/;
+var AUDIO=/*AUDIO*/{crinkle_cave:"audio/crinkle_cave.mp3",biggs_after:"audio/biggs_after.mp3",biggs_first:"audio/biggs_first.mp3",biggs_give:"audio/biggs_give.mp3",biggs_return_1:"audio/biggs_return_1.mp3",biggs_return_2:"audio/biggs_return_2.mp3",blink_after:"audio/blink_after.mp3",blink_first:"audio/blink_first.mp3",blink_return_1:"audio/blink_return_1.mp3",blink_return_2:"audio/blink_return_2.mp3",brenda_after:"audio/brenda_after.mp3",brenda_first:"audio/brenda_first.mp3",brenda_give:"audio/brenda_give.mp3",brenda_return_1:"audio/brenda_return_1.mp3",brenda_return_2:"audio/brenda_return_2.mp3",bruce_after:"audio/bruce_after.mp3",bruce_first:"audio/bruce_first.mp3",bruce_return_1:"audio/bruce_return_1.mp3",bruce_return_2:"audio/bruce_return_2.mp3",crinkle_balloon_choice:"audio/crinkle_balloon_choice.mp3",crinkle_balloon_fail:"audio/crinkle_balloon_fail.mp3",crinkle_balloon_need:"audio/crinkle_balloon_need.mp3",crinkle_balloon_ready:"audio/crinkle_balloon_ready.mp3",crinkle_balloon_win:"audio/crinkle_balloon_win.mp3",crinkle_flag:"audio/crinkle_flag.mp3",crinkle_hint_key:"audio/crinkle_hint_key.mp3",crinkle_hint_lantern:"audio/crinkle_hint_lantern.mp3",crinkle_hint_umbrella:"audio/crinkle_hint_umbrella.mp3",crinkle_howto:"audio/crinkle_howto.mp3",crinkle_intro:"audio/crinkle_intro.mp3",crinkle_lift_choice:"audio/crinkle_lift_choice.mp3",crinkle_lift_fail:"audio/crinkle_lift_fail.mp3",crinkle_lift_need:"audio/crinkle_lift_need.mp3",crinkle_lift_ready:"audio/crinkle_lift_ready.mp3",crinkle_lift_win:"audio/crinkle_lift_win.mp3",crinkle_lock_boathouse:"audio/crinkle_lock_boathouse.mp3",crinkle_lock_cave:"audio/crinkle_lock_cave.mp3",crinkle_lock_snow:"audio/crinkle_lock_snow.mp3",crinkle_lock_waterfall:"audio/crinkle_lock_waterfall.mp3",crinkle_locked:"audio/crinkle_locked.mp3",crinkle_map:"audio/crinkle_map.mp3",crinkle_pickup_1:"audio/crinkle_pickup_1.mp3",crinkle_pickup_2:"audio/crinkle_pickup_2.mp3",crinkle_pickup_3:"audio/crinkle_pickup_3.mp3",crinkle_raft_choice:"audio/crinkle_raft_choice.mp3",crinkle_raft_fail:"audio/crinkle_raft_fail.mp3",crinkle_raft_need:"audio/crinkle_raft_need.mp3",crinkle_raft_ready:"audio/crinkle_raft_ready.mp3",crinkle_raft_win:"audio/crinkle_raft_win.mp3",crinkle_siphon_choice:"audio/crinkle_siphon_choice.mp3",crinkle_siphon_fail:"audio/crinkle_siphon_fail.mp3",crinkle_siphon_need:"audio/crinkle_siphon_need.mp3",crinkle_siphon_ready:"audio/crinkle_siphon_ready.mp3",crinkle_siphon_win:"audio/crinkle_siphon_win.mp3",crinkle_summit:"audio/crinkle_summit.mp3",crinkle_wall_1:"audio/crinkle_wall_1.mp3",crinkle_wall_2:"audio/crinkle_wall_2.mp3",crinkle_wheel_choice:"audio/crinkle_wheel_choice.mp3",crinkle_wheel_fail:"audio/crinkle_wheel_fail.mp3",crinkle_wheel_need:"audio/crinkle_wheel_need.mp3",crinkle_wheel_ready:"audio/crinkle_wheel_ready.mp3",crinkle_wheel_win:"audio/crinkle_wheel_win.mp3",crinkle_zone2:"audio/crinkle_zone2.mp3",crinkle_zone3:"audio/crinkle_zone3.mp3",crinkle_zone4:"audio/crinkle_zone4.mp3",crinkle_zone5:"audio/crinkle_zone5.mp3",drizzle_after:"audio/drizzle_after.mp3",drizzle_first:"audio/drizzle_first.mp3",drizzle_return_1:"audio/drizzle_return_1.mp3",drizzle_return_2:"audio/drizzle_return_2.mp3",gruff_after:"audio/gruff_after.mp3",gruff_first:"audio/gruff_first.mp3",gruff_return_1:"audio/gruff_return_1.mp3",gruff_return_2:"audio/gruff_return_2.mp3",grumbleton_after:"audio/grumbleton_after.mp3",grumbleton_first:"audio/grumbleton_first.mp3",grumbleton_give:"audio/grumbleton_give.mp3",grumbleton_return_1:"audio/grumbleton_return_1.mp3",grumbleton_return_2:"audio/grumbleton_return_2.mp3",jack_after:"audio/jack_after.mp3",jack_first:"audio/jack_first.mp3",jack_first_have:"audio/jack_first_have.mp3",jack_return_1:"audio/jack_return_1.mp3",jack_return_2:"audio/jack_return_2.mp3",mossy_after:"audio/mossy_after.mp3",mossy_first:"audio/mossy_first.mp3",mossy_return_1:"audio/mossy_return_1.mp3",mossy_return_2:"audio/mossy_return_2.mp3",mountain_first:"audio/mountain_first.mp3",mountain_return_1:"audio/mountain_return_1.mp3",nibbles_after:"audio/nibbles_after.mp3",nibbles_first:"audio/nibbles_first.mp3",nibbles_first_have:"audio/nibbles_first_have.mp3",nibbles_return_1:"audio/nibbles_return_1.mp3",nibbles_return_2:"audio/nibbles_return_2.mp3",penny_after:"audio/penny_after.mp3",penny_first:"audio/penny_first.mp3",penny_give:"audio/penny_give.mp3",penny_return_1:"audio/penny_return_1.mp3",penny_return_2:"audio/penny_return_2.mp3",ribbit_after:"audio/ribbit_after.mp3",ribbit_first:"audio/ribbit_first.mp3",ribbit_give:"audio/ribbit_give.mp3",ribbit_return_1:"audio/ribbit_return_1.mp3",ribbit_return_2:"audio/ribbit_return_2.mp3",sal_after:"audio/sal_after.mp3",sal_first:"audio/sal_first.mp3",sal_return_1:"audio/sal_return_1.mp3",sal_return_2:"audio/sal_return_2.mp3",slip_after:"audio/slip_after.mp3",slip_first:"audio/slip_first.mp3",slip_give:"audio/slip_give.mp3",slip_return_1:"audio/slip_return_1.mp3",slip_return_2:"audio/slip_return_2.mp3",snoozy_after:"audio/snoozy_after.mp3",snoozy_first:"audio/snoozy_first.mp3",snoozy_give:"audio/snoozy_give.mp3",snoozy_return_1:"audio/snoozy_return_1.mp3",snoozy_return_2:"audio/snoozy_return_2.mp3",sparkler_after:"audio/sparkler_after.mp3",sparkler_first:"audio/sparkler_first.mp3",sparkler_give:"audio/sparkler_give.mp3",sparkler_return_1:"audio/sparkler_return_1.mp3",sparkler_return_2:"audio/sparkler_return_2.mp3",stilts_after:"audio/stilts_after.mp3",stilts_first:"audio/stilts_first.mp3",stilts_first_have:"audio/stilts_first_have.mp3",stilts_return_1:"audio/stilts_return_1.mp3",stilts_return_2:"audio/stilts_return_2.mp3",whistler_after:"audio/whistler_after.mp3",whistler_first:"audio/whistler_first.mp3",whistler_return_1:"audio/whistler_return_1.mp3",whistler_return_2:"audio/whistler_return_2.mp3",yolanda_after:"audio/yolanda_after.mp3",yolanda_first:"audio/yolanda_first.mp3",yolanda_give:"audio/yolanda_give.mp3",yolanda_return_1:"audio/yolanda_return_1.mp3",yolanda_return_2:"audio/yolanda_return_2.mp3"}/*END*/;
 
 /* ---------------- state ---------------- */
 var $=function(id){return document.getElementById(id);};
@@ -1152,7 +1155,10 @@ async function say(keys){
   }
   if(my===sayToken)sub.hidden=true;
 }
-function tell(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.hidden=true;},2600);}
+function tell(msg,ms,goal){toast.textContent=msg;toast.classList.toggle("goal",!!goal);toast.classList.toggle("low",goal==="low");toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.hidden=true;},ms||2600);}
+/* tablets and phones have a Map button in the corner; a TV remote has Back */
+var TABLET=/[?&]tablet=1/.test(location.search);
+function mapTip(){tell(TABLET?"Tap the Map button to open it any time.":"Press Back to open it any time.",6000,true);}
 
 /* ---------------- what happens on each page ---------------- */
 function packLabel(){
@@ -1250,20 +1256,66 @@ function talkFor(id,first,viaOk){
       else q.push(hello());
     }else q.push(hello());
   }
-  if(B&&!flags[B.key])q.push("crinkle_"+B.key+"_"+(hasParts(B)?"ready":"need"));
+  if(B&&!flags[B.key]){if(hasParts(B))q.push("crinkle_"+B.key+"_ready");else{q=q.concat(needLines(B));tell(needText(B),9000,true);}}
   return q;
 }
 function arrive(id){
-  var first=!visits[id];visits[id]=(visits[id]||0)+1;
+  var first=!visits[id];visits[id]=(visits[id]||0)+1;since=first?0:since+1;
   if(started){startMusic();startAmb();}
   hint.hidden=true;near(id);
   var it=PAGES[id].item;
   if(it&&!got[it.key]){hint.textContent="Press OK to take the "+ITEMS[it.key].name.toLowerCase();hint.hidden=false;}
   else buildHint(id);
   var q=talkFor(id,first,false);save();
+  if(since>=12&&!q.length&&!flags.finished){since=0;tell(goalText(),9000,true);}
   if(!q.length)return;
   var p=say(q),tok=sayToken;
   if(id===95&&!flags.finished)p.then(function(){if(tok===sayToken&&cur===95&&!mode&&started)finale();});
+}
+/* ---------------- what now? ----------------
+   OK on a quiet page repeats what we are trying to build, what is still missing and where there is left to look.
+   The same words appear by themselves after a dozen pages without finding anything new. */
+var since=0;
+function levelOf(id){return Math.floor((id-1)/20);}
+function goalBuild(){
+  var ks=Object.keys(BUILDS).sort(function(a,b){return BUILDS[a].site-BUILDS[b].site;}),i,B;
+  for(i=0;i<ks.length;i++)if(!flags[ks[i]]){B=BUILDS[ks[i]];B.key=ks[i];return visits[B.site]?B:null;}
+  return null;
+}
+function needText(B){
+  var out=[],n;
+  B.parts.forEach(function(p){
+    if(inv[p[0]])return;var where="";
+    for(n in PAGES)if(PAGES[n].item&&PAGES[n].item.key===p[0]&&levelOf(+n)!==levelOf(B.site))where=" (back in "+MAPNAMES[levelOf(+n)]+", level "+(levelOf(+n)+1)+")";
+    out.push(p[1]+where);
+  });
+  return "Still need: "+out.join(", ");
+}
+function wayOpen(id,d){
+  var pg=PAGES[id],L=pg.locks&&pg.locks[d],g=pg.gate&&pg.gate[d];
+  return !!PAGES[pg.exits[d]]&&!(L&&!unlocked(L))&&!(g&&!flags[g]);
+}
+function newPath(){
+  var seen={},Q=[cur],id,d,to;seen[cur]=1;
+  while(Q.length){id=Q.shift();
+    for(d in PAGES[id].exits){if(!wayOpen(id,d))continue;to=PAGES[id].exits[d];
+      if(!visits[to])return "Not explored yet: go "+d+(id===cur?" from here":" from "+PAGES[id].name);
+      if(!seen[to]){seen[to]=1;Q.push(to);}}}
+  return "";
+}
+function goalText(){
+  var B=goalBuild(),out=[],id,c,p=newPath();
+  for(id in CASTS){c=CASTS[id];if(c.want&&inv[c.want]&&!flags[c.flag]&&visits[id])out.push(c.by+" at "+PAGES[id].name+" wants your "+ITEMS[c.want].name.toLowerCase());}
+  if(B)out.push(hasParts(B)?"You have every part. Go to "+PAGES[B.site].name:needText(B));
+  if(p)out.push(p);
+  return out.slice(0,3).join("\n")||"Something is in the way. Open the map and look for a lock.";
+}
+function needLines(B){return ["crinkle_"+B.key+"_need"].concat(B.key==="siphon"&&!got.hose&&inv.lantern?["crinkle_cave"]:[]);}
+function whatNow(){
+  if(flags.finished){tell("Nothing to pick up or talk to on this page.");return;}
+  var B=goalBuild();since=0;
+  tell(goalText(),9000,true);
+  if(B&&!hasParts(B))say(needLines(B));
 }
 function ok(){
   if(!started){begin();return;}
@@ -1274,15 +1326,15 @@ function ok(){
   if(turning)return;
   var it=PAGES[cur].item;
   if(it&&!got[it.key]){
-    inv[it.key]=true;got[it.key]=true;hint.hidden=true;if(!sfx("ui_pickup",.6))ding();
+    inv[it.key]=true;got[it.key]=true;hint.hidden=true;since=0;if(!sfx("ui_pickup",.6))ding();
     var el=curEl.querySelector("#item");if(el){el.classList.add("taken");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
-    packLabel();save();say(ITEMS[it.key].line||["crinkle_pickup_"+(1+(pick++%3))]);buildHint(cur);return;
+    packLabel();save();say(ITEMS[it.key].line||["crinkle_pickup_"+(1+(pick++%3))]);buildHint(cur);if(it.key==="map")mapTip();return;
   }
   var B=siteBuild(cur);
   if(B&&!flags[B.key]&&hasParts(B)){openBuild(B);return;}
   var q=talkFor(cur,visits[cur]===1,true);
   if(q.length){say(q);return;}
-  tell("Nothing to pick up or talk to on this page.");
+  whatNow();
 }
 
 /* ---------------- the science builds ---------------- */
