@@ -190,6 +190,7 @@ button{font:inherit;color:inherit}
 .sub b{font-family:var(--font-display);font-weight:600;color:#b4571f;margin-right:.45em}
 .sub[hidden],.hint[hidden],.toast[hidden],.pack[hidden]{display:none}
 .toast.goal{left:50%;top:13%;transform:translateX(-50%);z-index:8;max-width:64%;padding:.55em 1.1em;border-radius:12px;text-align:center;white-space:pre-line;line-height:1.35;font-weight:700;font-size:clamp(14px,1.9cqw,28px)}
+#fin-p,#fin-s{background:rgba(14,20,60,.66);border-radius:10px;padding:.2em .8em}
 .toast.goal.low{top:auto;bottom:26%}
 .hint{
   position:absolute;left:50%;top:13%;transform:translateX(-50%);background:rgba(20,48,43,.88);color:var(--paper);
@@ -1194,9 +1195,16 @@ function talkMark(who){
   svg.appendChild(g);
 }
 function caption(who,text){sub.textContent="";var b=document.createElement("b");b.textContent=who;sub.appendChild(b);sub.appendChild(document.createTextNode(text));sub.hidden=false;}
+var lineAt=0,skipTok=-1;
+function sayFree(keys){var p=say(keys);skipTok=sayToken;return p;}      /* a speech that OK may move along */
+function skipLine(){
+  if(skipTok!==sayToken||sub.hidden)return false;
+  var rest=lastLine.slice(lineAt+1);if(rest.length)sayFree(rest);else hush(false);return true;
+}
 async function say(keys){
   hush(true);var my=++sayToken;lastLine=keys;
   for(var i=0;i<keys.length;i++){
+    if(my===sayToken)lineAt=i;
     var k=keys[i];if(my!==sayToken)return;
     if(k.indexOf("song:")===0){sub.hidden=true;await playSong(+k.slice(5),my);continue;}
     var L=LINES[k];
@@ -1215,9 +1223,12 @@ async function say(keys){
   }
   if(my===sayToken){sub.hidden=true;talkMark(null);}
 }
-function tell(msg,ms,goal){toast.textContent=msg;toast.classList.toggle("goal",!!goal);toast.classList.toggle("low",goal==="low");toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.hidden=true;},ms||2600);}
+function tell(msg,ms,goal){toast.textContent=msg;toast.classList.toggle("goal",!!goal);toast.classList.toggle("low",goal==="low");toast.hidden=false;toast.style.top="";if(goal)requestAnimationFrame(placeToast);clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.hidden=true;},ms||2600);}
+function placeToast(){if(!toast.hidden&&toast.classList.contains("goal")&&!toast.classList.contains("low")&&!hint.hidden)toast.style.top=(hint.offsetTop+hint.offsetHeight+8)+"px";}
+function dropGoal(){if(toast.classList.contains("goal")&&!toast.classList.contains("low"))toast.hidden=true;}
 /* tablets and phones have a Map button in the corner; a TV remote has Back */
 var TABLET=/[?&]tablet=1/.test(location.search);
+if(TABLET)document.querySelectorAll("#map p").forEach(function(p){p.textContent=p.textContent.replace("OK or Back closes it.","Tap OK to close it.");});
 function mapTip(){tell(TABLET?"Tap the Map button to open it any time.":"Press Back to open it any time.",6000,true);}
 
 /* ---------------- what happens on each page ---------------- */
@@ -1234,7 +1245,13 @@ function load(){
 }
 function wipe(){try{localStorage.removeItem("goldencrane.save1");}catch(e){}}
 function near(id){img(id);var ex=PAGES[id].exits;for(var d in ex)if(PAGES[ex[d]])img(ex[d]);}
-function redraw(){if(turning)return;var n=buildPage(cur);pagesEl.replaceChild(n,curEl);curEl=n;wire(n);if(!motion)try{n.firstChild.pauseAnimations();}catch(e){}}
+var PRE={};
+function preload(src){if(src&&!PRE[src]){PRE[src]=new Image();PRE[src].src=src;}}
+function redraw(){if(turning)return;
+  var n=buildPage(cur),old=curEl,im=img(cur),drop=function(){setTimeout(function(){if(old.parentNode)old.parentNode.removeChild(old);},120);};
+  pagesEl.insertBefore(n,old);curEl=n;wire(n);
+  if(im.complete)drop();else{im.addEventListener("load",drop);im.addEventListener("error",drop);setTimeout(drop,4000);}
+  if(!motion)try{n.firstChild.pauseAnimations();}catch(e){}}
 var CASTS={
   3:{who:"nibbles",after:"raft",once:true,hintItem:"blueprint"},
   8:{who:"brenda",want:"blueprint",give:"barrels",flag:"traded",giveName:"Empty barrels",by:"Brenda"},
@@ -1454,7 +1471,7 @@ function finTick(now){
   x.globalAlpha=1;
 }
 function finale(){
-  mode="end";hush(false);finaleSong();hint.hidden=true;var n=0,k;for(k in visits)n++;
+  mode="end";toast.hidden=true;hush(false);finaleSong();hint.hidden=true;var n=0,k;for(k in visits)n++;
   flags.finished=true;save();
   $("fin-p").textContent="Drums, strings, winds and brass are home, and the whole valley is singing."+(inv.flag?" Your concert banner hangs over the stage.":"");
   $("fin-s").textContent="You found "+n+" of 100 pages and brought the whole orchestra home.";
@@ -1591,6 +1608,7 @@ function mapCompass(x,y){
   for(k=0;k<4;k++){a=k*90;o+='<g transform="rotate('+a+')"><polygon points="0,-50 11,0 0,0" fill="'+(k?"#cdbb97":"#8c2f1f")+'"/><polygon points="0,-50 -11,0 0,0" fill="'+(k?"#fff7e2":"#c9503a")+'"/></g>';}
   return o+'<circle r="4" fill="#5b3d1e"/><text y="-58" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" stroke="#2f2416" stroke-width="4" paint-order="stroke" style="font-family:var(--font-display)">N</text></g>';
 }
+function placeDone(n){var c=CASTS[n],B=siteBuild(n);return !!((c&&c.flag&&flags[c.flag])||(B&&flags[B.key]));}
 function drawMap(){
   var z=mapZone,base=z*20,R=MAPR,o="",under="",over="",stubs="",nodes="",seenEdge={},found=0,n,i,
       T='style="font-family:var(--font-display)"',HALO='stroke="#24301c" stroke-opacity=".82" stroke-width="4.2" stroke-linejoin="round" paint-order="stroke"',dirs=["up","right","down","left"],show={},s=(2*R)/112;
@@ -1614,7 +1632,7 @@ function drawMap(){
         /* a trail that climbs out of this map to the level above, or drops to the one below */
         var up=d==="up",e=up?[a[0]+70,mapHorizon(z,a[0])-34]:[a[0]-50,880],cs=[a,[a[0]-30,a[1]+(up?-70:80)],[e[0]+(up?-50:30),e[1]+(up?70:-60)],e],dd=mapD(cs),mp=mapBez(cs,up?.56:.5),lp=mapBez(cs,up?.86:.62);
         stubs+=mapRibbon(dd,kind);if(n===cur)over+=mapChevron(cs,up?.4:.36,false,kind!=="open");
-        stubs+='<text x="'+(lp[0]+30).toFixed(1)+'" y="'+(lp[1]+8).toFixed(1)+'" font-size="22" font-style="italic" font-weight="600" fill="#fffaf0" '+HALO+' '+T+'>'+(up?"up to ":"down to ")+MAPNAMES[Math.floor((to-1)/20)]+'</text>';
+        var dn=!up&&lp[0]>400;stubs+='<text x="'+(lp[0]+(dn?-34:30)).toFixed(1)+'" y="'+(up?lp[1]+8:Math.min(lp[1]+8,782)).toFixed(1)+'"'+(dn?' text-anchor="end"':'')+' font-size="22" font-style="italic" font-weight="600" fill="#fffaf0" '+HALO+' '+T+'>'+(up?"up to ":"down to ")+MAPNAMES[Math.floor((to-1)/20)]+'</text>';
         mp=mapBez(cs,up?.74:.6);if(kind==="lock")over+=mapLockBadge(mp[0],mp[1],1.6);else if(kind==="build")over+=mapBuildBadge(mp[0],mp[1],1.6);
         return;
       }
@@ -1624,6 +1642,8 @@ function drawMap(){
       var k2=(!visits[to]&&kind==="open")?"new":kind,mid=mapBez(c,.5);
       if(!visits[to]&&!show[to])show[to]="new";
       under+=mapRibbon(mapD(c),k2)+(k2==="new"?"":mapBridge(z,c));
+      var back=false,bx;for(bx in PAGES[to].exits)if(PAGES[to].exits[bx]===n)back=true;
+      if(!back&&kind==="open"&&n!==cur)over+=mapChevron(c,.5,false,false);
       if(kind==="lock")over+=mapLockBadge(mid[0],mid[1],1.6);else if(kind==="build")over+=mapBuildBadge(mid[0],mid[1],1.6);
     });
   }
@@ -1637,9 +1657,10 @@ function drawMap(){
     nodes+='<ellipse cx="'+x.toFixed(1)+'" cy="'+(y+10).toFixed(1)+'" rx="'+(RX+10)+'" ry="'+(RY+9)+'" fill="url(#mp-shade)"/>';
     if(here)nodes+='<ellipse class="mhere" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+(RX+30)+'" ry="'+(RY+28)+'" fill="url(#mp-glow)"/>';
     nodes+='<mask id="mm'+n+'" maskUnits="userSpaceOnUse" x="'+(x-RX).toFixed(1)+'" y="'+(y-RY).toFixed(1)+'" width="'+(2*RX)+'" height="'+(2*RY)+'"><ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+RX+'" ry="'+RY+'" fill="url(#mp-fade)"/></mask><image href="img/map_z'+(z+1)+'.webp" preserveAspectRatio="none" width="'+(10*MAPTW*s2).toFixed(1)+'" height="'+(2*MAPTH*s2).toFixed(1)+'" x="'+(x-(ci*MAPTW+MAPTW/2)*s2).toFixed(1)+'" y="'+(y-(ri*MAPTH+MAPTH/2)*s2).toFixed(1)+'" mask="url(#mm'+n+')"/>';
-    if(CASTS[n]){var bt='translate('+(x+RX-36).toFixed(1)+','+(y-RY+16).toFixed(1)+') scale(1.75)';nodes+='<path transform="'+bt+'" d="'+BUB+'" fill="#fff" stroke="#2f5f9f" stroke-width="2.4" stroke-linejoin="round"/><path transform="'+bt+'" d="M-6,-5 h12 M-6,0 h8" stroke="#2f5f9f" stroke-width="2" stroke-linecap="round"/>';}
+    if(placeDone(n))nodes+='<g transform="translate('+(x+RX-36).toFixed(1)+','+(y-RY+16).toFixed(1)+')"><circle r="19" fill="#2f8f5b" stroke="#fff" stroke-width="4"/><path d="M-8,1 L-2,7 L9,-6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    else if(CASTS[n]){var bt='translate('+(x+RX-36).toFixed(1)+','+(y-RY+16).toFixed(1)+') scale(1.75)';nodes+='<path transform="'+bt+'" d="'+BUB+'" fill="#fff" stroke="#2f5f9f" stroke-width="2.4" stroke-linejoin="round"/><path transform="'+bt+'" d="M-6,-5 h12 M-6,0 h8" stroke="#2f5f9f" stroke-width="2" stroke-linecap="round"/>';}
     if(P.item&&!got[P.item.key])nodes+='<polygon transform="translate('+(x+RX-34).toFixed(1)+','+(y+RY-26).toFixed(1)+') scale(2.5)" points="0,-9 2.6,-3 9,-3 3.8,1.2 5.8,8 0,4 -5.8,8 -3.8,1.2 -9,-3 -2.6,-3" fill="#ffd23f" stroke="#8a5a0c" stroke-width="1.1" stroke-linejoin="round"/>';
-    mapWrap(P.name).forEach(function(line,li){nodes+='<text x="'+x.toFixed(1)+'" y="'+(y+RY+10+li*27).toFixed(1)+'" text-anchor="middle" font-size="25" font-weight="600" fill="#fffaf0" '+HALO2+' '+T+'>'+line.replace(/&/g,"&amp;")+'</text>';});
+    mapWrap(P.name).forEach(function(line,li){nodes+='<text class="mlab" data-x="'+x.toFixed(0)+'" data-w="'+(line.length*7.2).toFixed(0)+'" x="'+x.toFixed(1)+'" y="'+(y+RY+10+li*27).toFixed(1)+'" text-anchor="middle" font-size="25" font-weight="600" fill="#fffaf0" '+HALO2+' '+T+'>'+line.replace(/&/g,"&amp;")+'</text>';});
     if(here)nodes+=mapCrane(x-RX+26,y-RY+12,1.55);
   }
   o+=under+stubs+nodes+over+'</g>';
@@ -1649,6 +1670,7 @@ function drawMap(){
   /* title banner, level strip, key and compass */
   var tw=MAPNAMES[z].length*21+96;
   o+='<g transform="translate(40,34)"><polygon points="0,14 26,44 0,74 34,74 34,14" fill="#8c2f1f"/><polygon points="'+(tw+34)+',14 '+(tw+8)+',44 '+(tw+34)+',74 '+tw+',74 '+tw+',14" fill="#8c2f1f"/><polygon points="22,0 '+(tw+12)+',0 '+(tw+12)+',64 22,64" fill="#c9503a"/><polygon points="22,0 '+(tw+12)+',0 '+(tw+12)+',30 22,36" fill="#d9634b"/><polygon points="22,64 34,74 34,64" fill="#6f2416"/><polygon points="'+(tw+12)+',64 '+tw+',74 '+tw+',64" fill="#6f2416"/><text x="'+(tw/2+17)+'" y="45" text-anchor="middle" font-size="39" font-weight="700" fill="#fff7e2" '+T+'>'+MAPNAMES[z]+'</text></g>';
+  o+='<rect x="50" y="113" width="350" height="31" rx="15" fill="#24301c" fill-opacity=".72"/>';
   o+='<text x="62" y="134" font-size="17" font-weight="600" fill="#fffaf0" '+HALO+' '+T+'>Level '+(z+1)+' of 5 · '+found+' of 20 places found</text>';
   var lv='<g transform="translate(1266,62)">';
   for(i=0;i<5;i++){var any=false,kk;for(kk in visits)if(Math.floor((+kk-1)/20)===i)any=true;
@@ -1661,7 +1683,7 @@ function drawMap(){
   leg('<path d="M0,0 H44" stroke="#b98a4a" stroke-width="15" stroke-linecap="round"/><path d="M0,0 H44" stroke="#ecd09a" stroke-width="11" stroke-linecap="round"/><path d="M16,-5 L22,0 L16,5 M24,-5 L30,0 L24,5" fill="none" stroke="#7a4a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',"Trail",58);
   leg('<path d="M2,-7 L11,0 L2,7 M13,-7 L22,0 L13,7" fill="none" stroke="#2a2014" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2,-7 L11,0 L2,7 M13,-7 L22,0 L13,7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',"Ways you can go",34);
   leg('<g transform="scale(.8)">'+mapLockBadge(17,0)+'</g>',"A puzzle in the way",36);
-  leg('<g transform="scale(.42)">'+mapCloud(40,0,1)+'</g>',"Not found yet",44);
+  leg('<g transform="scale(.42)"><ellipse cx="42" cy="0" rx="58" ry="34" fill="#7f93ad"/>'+mapCloud(40,0,1)+'</g>',"Not found yet",50);
   leg('<path transform="translate(15,-1) scale(.8)" d="M-11,-11 h22 a3,3 0 0 1 3,3 v11 a3,3 0 0 1 -3,3 h-12 l-8,8 v-8 h-2 a3,3 0 0 1 -3,-3 v-11 a3,3 0 0 1 3,-3z" fill="#fff" stroke="#2f5f9f" stroke-width="2.6" stroke-linejoin="round"/>',"Someone to talk to",34);
   leg('<polygon transform="translate(13,0) scale(1.3)" points="0,-9 2.6,-3 9,-3 3.8,1.2 5.8,8 0,4 -5.8,8 -3.8,1.2 -9,-3 -2.6,-3" fill="#ffd23f" stroke="#8a5a0c" stroke-width="1.2"/>',"Something to pick up",32);
   o+=lg+'</g><g transform="translate(1532,800) scale(.6)">'+mapCompass(0,0)+'</g>';
@@ -1678,6 +1700,7 @@ function mapSlide(d){
   mapOff=Math.max(0,Math.min(max,mapOff+d*600));
   for(i=0;i<g.length;i++)g[i].style.transform="translate("+(-mapOff)+"px,0)";
   if(f)f.style.transform="translate("+(-mapOff*.35).toFixed(1)+"px,0)";
+  document.querySelectorAll("#mapgrid .mlab").forEach(function(t){var x=+t.dataset.x-mapOff,w=+t.dataset.w;t.style.visibility=x-w<6||x+w>1594?"hidden":"";});
   if($("mapL"))$("mapL").style.display=mapOff>4?"":"none";if($("mapR"))$("mapR").style.display=mapOff<max-4?"":"none";
   if(d){if(mapOff!==was){if(!sfx("ui_move",.4))swish();}else if(!sfx("ui_wall",.4))thud();}
 }
@@ -1834,7 +1857,7 @@ function foldTurn(to,dir,oldEl,newEl){
 }
 function turn(to,dir){
   if(turning||to===cur)return;
-  turning=true;hush(false);hint.hidden=true;if(started&&!sfx("ui_move",.5))swish();
+  turning=true;hush(false);hint.hidden=true;dropGoal();if(started&&!sfx("ui_move",.5))swish();
   var oldEl=curEl,newEl=buildPage(to);
   if(!motion)try{newEl.firstChild.pauseAnimations();}catch(e){}
   pagesEl.insertBefore(newEl,oldEl);
@@ -2136,12 +2159,12 @@ function arrive(id){
   }
   buildHint(id);
   var q=pending||talkFor(id,first,false);pending=null;save();
-  if(q.length)say(q);
+  if(q.length)sayFree(q);
   else if(since>=12&&!flags.finished){since=0;tell(goalText(),9000,true);}
 }
 /* ---------------- what now? ----------------
    OK on a page with nothing left to do points at the nearest place still to explore, or the nearest thing still shut. */
-var since=0,FORKS={28:1,26:1,24:1};
+var since=0,FORKS=C.signs;      /* the river pages that really have number signs */
 function goalText(){
   if(C.maze[cur])return flags.route?"Follow the words on the Compass Stone.":"Every tunnel looks the same. The way through is carved on the Compass Stone.";
   if(FORKS[cur])return "Read the number signs. A bar is five, a dot is one."+(inv.notes?" Gran's river notes say 7, then 12, then 4.":"");
@@ -2152,13 +2175,13 @@ function goalText(){
       if(L&&!has(L.need||L.flag)){if(!shut&&id!==C.vault)shut="Still shut: the way "+d+(id===cur?" from here":" from "+PAGES[id].name);continue;}
       if(!visits[to]&&!path)path="Not explored yet: go "+d+(id===cur?" from here":" from "+PAGES[id].name);
       if(!seen[to]){seen[to]=1;Q.push(to);}}}
-  return [path,shut].filter(Boolean).join("\n")||"Have another look around. Someone may have something new to say.";
+  return path||shut||"Have another look around. Someone may have something new to say.";
 }
 function whatNow(){
   if(flags.finished){tell("Nothing to pick up or talk to on this page.");return;}
   since=0;tell(goalText(),9000,true);
-  if(C.maze[cur]&&flags.route)say(["pepper_stone_again"]);
-  else if(FORKS[cur]&&inv.notes)say(["journal_river"]);
+  if(C.maze[cur]&&flags.route)sayFree(["pepper_stone_again"]);
+  else if(FORKS[cur]&&inv.notes)sayFree(["journal_river"]);
 }
 function ok(){
   if(!started){begin();return;}
@@ -2183,8 +2206,9 @@ function ok(){
   }
   S=spotOf(cur);
   if(S){if(!has(S.need)){say([S.no]);return;}openSpot(S);return;}
+  if(skipLine())return;
   q=talkFor(cur,false,true);
-  if(q.length){say(q);return;}
+  if(q.length){sayFree(q);return;}
   whatNow();
 }
 function cranes(){var n=0,i;for(i=1;i<=5;i++)if(got["crane"+i])n++;return n;}
@@ -2240,7 +2264,7 @@ function runChase(id){
   var go=function(){
     if(cur!==id||mode)return;
     chase.on=true;chase.t0=performance.now();chase.ms=ms;
-    call.querySelector("b").textContent=COMPASS[d]+"!"+(chase.fails?" "+{u:"\u2191",r:"\u2192",d:"\u2193",l:"\u2190"}[d]:"");call.hidden=false;
+    call.querySelector("b").textContent=COMPASS[d]+"!"+(chase.fails||idx===0?" "+{u:"\u2191",r:"\u2192",d:"\u2193",l:"\u2190"}[d]:"");call.hidden=false;
     say(["gran_"+COMPASS[d].toLowerCase()]);
     chase.timer=setTimeout(chaseFail,ms);
     (function tick(){if(!chase.on)return;var p=Math.max(0,1-(performance.now()-chase.t0)/chase.ms);call.querySelector("i").style.width=(p*100).toFixed(1)+"%";chase.raf=requestAnimationFrame(tick);})();
@@ -2417,6 +2441,9 @@ function craneFar(z){
   return o;
 }
 /* the earlier game's rules are replaced last of all, after everything above it has run */
+placeDone=function(n){var S=C.spots[n];return !!(S&&flags[S.flag]);};
+var near0=near;
+near=function(id){near0(id);C.variants.forEach(function(v){if(v[0]===id&&C.have[v[2]])preload("img/"+v[2]+".webp");});};
 buildHint=craneHint;mapFar=craneFar;mapNear=function(){return "";};
 
 /* two speakers can share a page: the bubble points at whichever one is talking */
