@@ -159,12 +159,13 @@
     if(e.key==='Enter'||e.key===' '){e.preventDefault();if(e.repeat)return;(document.activeElement?.tagName==='BUTTON'?document.activeElement:candidates[0])?.click();return;}
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
     const current=document.activeElement;if(!candidates.includes(current)){candidates[0]?.focus();return;}
-    // Left and right stay in the same part of the screen, on the same row if they can. Up and down go to the nearest row.
+    // Left and right stay on the same row, or go to the card beside this one; otherwise they stay put. Up and down go to the nearest row.
     const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight',sign=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
     const box=b=>{const r=b.getBoundingClientRect();return{b,top:r.top,bottom:r.bottom,x:r.left+r.width/2,y:r.top+r.height/2};};
-    const part=b=>b.closest('header,nav,.games,footer,.dialog'),sameRow=(p,q)=>p.top<q.bottom&&q.top<p.bottom;
+    const sameRow=(p,q)=>p.top<q.bottom&&q.top<p.bottom,card=b=>b.closest('[data-game]');
+    const beside=b=>{const c=card(b),d=card(current);return !!c&&!!d&&c!==d&&sameRow(c.getBoundingClientRect(),d.getBoundingClientRect());};
     const from=box(current),off=t=>(horizontal?t.x-from.x:t.y-from.y)*sign,cross=t=>Math.abs(horizontal?t.y-from.y:t.x-from.x);
-    let choices=candidates.filter(b=>b!==current).map(box).filter(t=>off(t)>4&&(horizontal?part(t.b)===part(current):!sameRow(t,from)));
+    let choices=candidates.filter(b=>b!==current).map(box).filter(t=>off(t)>4&&(horizontal?sameRow(t,from)||beside(t.b):!sameRow(t,from)));
     if(horizontal){const row=choices.filter(t=>sameRow(t,from));if(row.length)choices=row;}
     else if(choices.length){const near=choices.reduce((a,t)=>off(t)<off(a)?t:a);choices=choices.filter(t=>sameRow(t,near));}
     const best=choices.reduce((a,t)=>!a||off(t)+cross(t)*3<off(a)+cross(a)*3?t:a,null)?.b;

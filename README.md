@@ -20,7 +20,7 @@ Golden Crane v0.2 (pack 4) shows the repaired Rope Gap bridge once the rope is c
 
 `catalog.json` describes the packs. Each `packs/<id>/manifest.txt` lists SHA-1 hashes and byte lengths. The downloader verifies every file before activating a pack, retains completed files when cancelled, reuses unchanged files during updates, and can recover the previous game after an interrupted update swap. Public downloads remain at `https://raw.githubusercontent.com/1navarc/cravan-adventures/main/`.
 
-Game changes in Golden Crane 0.3, Moon Rescue 0.5 and Paper Peak 0.7: OK on a quiet page repeats the goal, lists missing parts with the level they are in, and names the nearest unexplored path; the same text appears after twelve pages without a discovery. Golden Crane shuffles quiz answers, has a safe spot halfway through the escape with a direction arrow after a miss, and washes any golden crane missed above the river down to Waterfall Steps or Temple Dock. Golden Crane 0.4, Moon Rescue 0.6 and Paper Peak 0.8 follow a playtest: hints stay on the page they were asked on and sit below its own prompt, OK moves a speech along, a waiting character's thing gets a place to look, solved scenes keep the old picture until the new one loads, and the map marks finished places and one-way trails. After editing a game's files run `python3 tools/update-pack.py <id> --name <version>`.
+Game changes in Golden Crane 0.3, Moon Rescue 0.5 and Paper Peak 0.7: OK on a quiet page repeats the goal, lists missing parts with the level they are in, and names the nearest unexplored path; the same text appears after twelve pages without a discovery. Golden Crane shuffles quiz answers, has a safe spot halfway through the escape with a direction arrow after a miss, and washes any golden crane missed above the river down to Waterfall Steps or Temple Dock. Golden Crane 0.4, Moon Rescue 0.6 and Paper Peak 0.8 follow a playtest: hints stay on the page they were asked on and sit below its own prompt, OK moves a speech along, a waiting character's thing gets a place to look, solved scenes keep the old picture until the new one loads, and the map marks finished places and one-way trails. Golden Crane 0.5, Moon Rescue 0.7 and Paper Peak 0.9 follow a full playtest: nothing can cancel the ending or a wrong answer's wash, arrows on the picture show the ways out, the place name appears on arrival, messages clear when the page turns, and the first call of the escape waits. After editing a game's files run `python3 tools/update-pack.py <id> --name <version>`.
 
 ## Access codes
 
@@ -28,7 +28,7 @@ Game changes in Golden Crane 0.3, Moon Rescue 0.5 and Paper Peak 0.7: OK on a qu
 
 ## Android build
 
-Current source: `com.cravan.adventures`, version code 33, version `1.3.4`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
+Current source: `com.cravan.adventures`, version code 34, version `1.3.5`. Minimum Android API 24 (Android 7.0), required by Google Play automatic protection; target API 36. The app uses the platform WebView and uses Google Play Billing Library 9.1.0 for permanent paid-game unlocks. Keep Android System WebView up to date.
 
 With Android SDK platform `android-37.0`, Build Tools 36.0.0, a Java 17+ JDK, and the existing private development signing key:
 
@@ -70,6 +70,7 @@ For browser layout/gameplay checks, run:
 CRAVAN_COMPAT_DIR=/path/to/scratch/repaired-html python3 android/tests/preview-server.py
 # In another terminal, after installing Playwright Chromium:
 npm run test:games
+npm run test:endings
 npm run test:maps
 npm run test:bridge
 ```

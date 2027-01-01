@@ -41,7 +41,7 @@ test('first online visit asks before downloading Golden Crane, and cancelling su
  assert.deepEqual(f.calls.downloads,[]);assert.equal(setup.started,false);
  assert.equal(f.w.document.getElementById('veil').hidden,true);
  f.w.shelf.onCatalog(catalog,true);assert.deepEqual(f.calls.downloads,[]);assert.equal(f.w.document.getElementById('veil').hidden,false);
- assert.match(f.w.document.getElementById('dialog-text').textContent,/70 MB/);
+ assert.match(f.w.document.getElementById('dialog-text').textContent,new RegExp(Math.ceil(catalog.packs.find(p=>p.id==='golden-crane').bytes/1048576)+' MB'));
  f.w.document.getElementById('remove').click();assert.deepEqual(f.calls.downloads,['golden-crane']);assert.deepEqual(f.calls.removed,[]);assert(f.button('golden-crane','cancel'));
  f.w.shelf.onCatalog(catalog,true);assert.equal(f.calls.downloads.length,1);
  f.button('golden-crane','cancel').click();delete f.busy['golden-crane'];f.w.shelf.onCancelled('golden-crane');
@@ -163,4 +163,19 @@ test('an access code that ended or needs a check closes unpaid games but never b
 test('Restore purchases still works while an access code is on, and an older app without codes hides the button',()=>{
  const f=withCode(fixture({entitlements:nothingBought()}),true,Date.now()+1e6);f.w.document.getElementById('restore-purchases').click();assert.equal(f.calls.restored,1);f.close();
  const old=fixture();assert.equal(old.w.document.getElementById('access-code').hidden,true);old.close();
+});
+/* jsdom has no layout, so each button and card is given the place it has on a 960x540 TV: two cards above, one below */
+function onTv(f){
+ const cards={'golden-crane':[40,100],'moon-rescue':[500,100],'paper-peak':[40,500]},at=(x,y,w,h)=>({left:x,top:y,width:w,height:h,right:x+w,bottom:y+h});
+ for(const id in cards){const c=f.w.document.querySelector('[data-game="'+id+'"]'),[x,y]=cards[id];c.getBoundingClientRect=()=>at(x,y,420,360);
+  [...c.querySelectorAll('button')].forEach((b,i)=>{b.getBoundingClientRect=()=>at(x+10+i*130,y+300,120,48);});}
+ f.w.Element.prototype.getClientRects=function(){return [1];};
+ return f;
+}
+const arrow=(f,key)=>f.w.document.dispatchEvent(new f.w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+test('on a TV, Right never jumps from the last game up to another row',()=>{
+ const f=onTv(fixture({entitlements:nothingBought()})),last=[...f.w.document.querySelectorAll('[data-game="paper-peak"] button')].pop();
+ last.focus();arrow(f,'ArrowRight');assert.equal(f.w.document.activeElement,last);
+ const top=[...f.w.document.querySelectorAll('[data-game="golden-crane"] button')].pop();top.focus();arrow(f,'ArrowRight');
+ assert(f.w.document.activeElement.closest('[data-game="moon-rescue"]'));f.close();
 });
