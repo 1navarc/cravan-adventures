@@ -157,15 +157,16 @@ button{font:inherit;color:inherit}
   padding:.35em .9em;box-shadow:0 4px 0 #c47d1e,0 8px 18px rgba(0,0,0,.35);
 }
 .sub{
-  position:absolute;left:50%;bottom:12.5%;transform:translateX(-50%);width:max-content;max-width:min(84%,760px);
+  position:absolute;left:50%;bottom:max(12.5%,calc(4% + var(--pk,0px)));transform:translateX(-50%);width:max-content;max-width:min(84%,760px);
   background:var(--paper);color:var(--ink);border-radius:6px 16px 6px 16px;padding:.5em .95em .55em;
   font-size:clamp(11.5px,calc(1.3cqw + 5px),19px);box-shadow:0 6px 20px rgba(0,0,0,.4);text-wrap:balance;
 }
 .sub b{font-family:var(--font-display);font-weight:600;color:#b4571f;margin-right:.45em}
 .sub[hidden],.hint[hidden],.toast[hidden],.pack[hidden]{display:none}
 .toast.goal{left:50%;top:13%;transform:translateX(-50%);z-index:8;max-width:64%;padding:.55em 1.1em;border-radius:12px;text-align:center;white-space:pre-line;line-height:1.35;font-weight:700;font-size:clamp(14px,1.9cqw,28px)}
-#fin-p,#fin-s{background:rgba(14,20,60,.66);border-radius:10px;padding:.2em .8em}
+#finale .fin-top,#finale h3,#fin-p,#fin-s{background:rgba(14,20,60,.8);border-radius:10px;padding:.2em .8em}
 .toast.goal.low{top:auto;bottom:26%}
+.hint.wide{white-space:normal;width:max-content;max-width:86%;text-align:center;border-radius:1.3em;line-height:1.35}
 .hint{
   position:absolute;left:50%;top:13%;transform:translateX(-50%);background:rgba(20,48,43,.88);color:var(--paper);
   border-radius:999px;padding:.3em .95em;font-weight:700;font-size:clamp(12px,1.5cqw,16px);white-space:nowrap;
@@ -175,7 +176,7 @@ button{font:inherit;color:inherit}
   padding:.35em .8em;font-size:clamp(12px,1.45cqw,15px);max-width:60%;
 }
 .pack{
-  position:absolute;left:1.6%;bottom:3%;background:var(--paper);color:var(--ink);border-radius:4px 14px 4px 14px;
+  position:absolute;left:1.6%;bottom:3%;max-width:42%;line-height:1.25;background:var(--paper);color:var(--ink);border-radius:4px 14px 4px 14px;
   padding:.3em .8em;font-weight:700;font-size:clamp(12px,1.5cqw,16px);box-shadow:0 6px 16px rgba(0,0,0,.35);
 }
 .start{
@@ -266,9 +267,9 @@ button{font:inherit;color:inherit}
   <h1 class="brand">Paper Peak</h1>
   <span class="where" id="where">Page 5 · Trailhead</span>
   <span class="spacer"></span>
-  <button class="tog" id="t-motion" aria-pressed="true" type="button">Little animations</button>
-  <button class="tog" id="t-music" aria-pressed="true" type="button">Music</button>
-  <button class="tog" id="t-sound" aria-pressed="true" type="button">Sound</button>
+  <button class="tog" id="t-motion" aria-pressed="true" type="button">Little animations: On</button>
+  <button class="tog" id="t-music" aria-pressed="true" type="button">Music: On</button>
+  <button class="tog" id="t-sound" aria-pressed="true" type="button">Sound: On</button>
 </header>
 
 <main class="stage-wrap">
@@ -1044,9 +1045,10 @@ function tick(now){
     }
   }
 }
+function toggled(id,name,on){$(id).setAttribute("aria-pressed",on?"true":"false");$(id).textContent=name+(on?": On":": Off");}
 function setMotion(on){
   motion=on;stage.classList.toggle("still",!on);
-  $("t-motion").setAttribute("aria-pressed",on?"true":"false");
+  toggled("t-motion","Little animations",on);
   pagesEl.querySelectorAll("svg").forEach(function(s){try{on?s.unpauseAnimations():s.pauseAnimations();}catch(e){}});
   if(!on)live.forEach(function(o){if(o.r.t==="sway")o.disp.setAttribute("scale","0");});
 }
@@ -1095,7 +1097,7 @@ function startBed(){
   s.connect(f);f.connect(g);g.connect(master);s.start();l.start();bed=s;
 }
 function setSound(on){
-  soundOn=on;$("t-sound").setAttribute("aria-pressed",on?"true":"false");
+  soundOn=on;toggled("t-sound","Sound",on);
   if(master)master.gain.value=on?1:0;
   if(!on)hush(false);
   if(mus){if(on&&musicOn&&started)startMusic();else mus.pause();}
@@ -1131,7 +1133,7 @@ function startMusic(){
   if(!mus){mus=new Audio(MUSIC[k]);musKey=k;mus.loop=true;mus.volume=ducked?.08:.2;}
   var p=mus.play();if(p&&p.catch)p.catch(function(){});
 }
-function setMusic(on){musicOn=on;$("t-music").setAttribute("aria-pressed",on?"true":"false");if(on){if(started)startMusic();}else if(mus)mus.pause();}
+function setMusic(on){musicOn=on;toggled("t-music","Music",on);if(on){if(started)startMusic();}else if(mus)mus.pause();}
 function duck(on){ducked=on;if(mus)mus.volume=on?.08:.2;if(amb)amb.volume=on?.06:.15;}
 
 /* ---------------- voices and captions ---------------- */
@@ -1147,7 +1149,7 @@ function hush(keepCaption){
   if(curAudio){try{curAudio.pause();}catch(e){}curAudio=null;}
   if(!keepCaption)sub.hidden=true;
 }
-function caption(who,text){sub.textContent="";var b=document.createElement("b");b.textContent=who;sub.appendChild(b);sub.appendChild(document.createTextNode(text));sub.hidden=false;}
+function caption(who,text){packRoom();sub.textContent="";var b=document.createElement("b");b.textContent=who;sub.appendChild(b);sub.appendChild(document.createTextNode(text));sub.hidden=false;}
 var lineAt=0,skipTok=-1;
 function sayFree(keys){var p=say(keys);skipTok=sayToken;return p;}      /* a speech that OK may move along */
 var after=null;      /* what a speech leads to, so that hurrying it along still gets there */
@@ -1198,10 +1200,13 @@ function mapTip(){tell(TABLET?"Tap the Map button to open it any time.":"Press B
 
 /* ---------------- what happens on each page ---------------- */
 function packLabel(){
-  var names=Object.keys(inv).map(function(k){return ITEMS[k].name;});
-  $("pack").hidden=!names.length;$("pack").textContent="In your pack: "+names.join(", ");
-  $("mapbtn").hidden=!inv.map;
+  var n={},names=[];Object.keys(inv).forEach(function(k){var t=ITEMS[k].name;if(!n[t])names.push(t);n[t]=(n[t]||0)+1;});
+  $("pack").hidden=!names.length;$("pack").textContent="In your pack: "+names.map(function(t){return n[t]>1?n[t]+" "+t.toLowerCase()+"s":t;}).join(", ");
+  $("mapbtn").hidden=!inv.map;packRoom();
 }
+/* a long pack label takes two or three lines, so the speech box moves up to make room */
+function packRoom(){stage.style.setProperty("--pk",($("pack").hidden?0:$("pack").offsetHeight)+"px");}
+window.addEventListener("resize",packRoom);
 function save(){try{localStorage.setItem("paperpeak.level1",JSON.stringify({cur:cur,visits:visits,inv:inv,got:got,flags:flags,said:said}));}catch(e){}}
 function load(){
   try{var d=JSON.parse(localStorage.getItem("paperpeak.level1")||"null");
@@ -1271,7 +1276,10 @@ function hasParts(B){return B.parts.every(function(p){return !!inv[p[0]];});}
 function unlocked(L){return L.need?!!inv[L.need]:!!flags[L.flag];}
 function alt(a,b,k){rot[k]=1-(rot[k]||0);return rot[k]?a:b;}
 function buildHint(id){
-  var B=siteBuild(id);if(!B||flags[B.key]||!hasParts(B))return false;
+  hint.classList.remove("wide");
+  var B=siteBuild(id);if(!B||flags[B.key])return false;
+  /* parts still missing: say which ones and where each one is */
+  if(!hasParts(B)){hint.textContent="Still needed: "+B.parts.filter(function(p){return !inv[p[0]];}).map(function(p){return p[1]+" ("+PARTPLACE[p[0]]+")";}).join(" \u00b7 ");hint.classList.add("wide");hint.hidden=false;return true;}
   hint.textContent="Press OK to "+B.title.charAt(0).toLowerCase()+B.title.slice(1);hint.hidden=false;return true;
 }
 
@@ -1319,8 +1327,13 @@ function arrive(id){
    OK on a quiet page repeats what we are trying to build, what is still missing and where there is left to look.
    The same words appear by themselves after a dozen pages without finding anything new. */
 var since=0,lastNeed="",needN=0;
-var PARTPLACE=null;      /* a game that lists where each part is shows that list itself at the build site */
+var PARTPLACE={};      /* where each part is, shown beside it at the build site */
 function levelOf(id){return Math.floor((id-1)/20);}
+(function(){for(var k in BUILDS)BUILDS[k].parts.forEach(function(p){
+  var n,at="",far=function(id){return levelOf(+id)!==levelOf(BUILDS[k].site)?", back in level "+(levelOf(+id)+1):"";};
+  for(n in PAGES)if(PAGES[n].item&&PAGES[n].item.key===p[0])at=PAGES[n].name+far(n);
+  for(n in CASTS)if(CASTS[n].give===p[0])at="ask "+CASTS[n].by+" at "+PAGES[n].name+far(n);
+  PARTPLACE[p[0]]=at;});})();
 function goalBuild(){
   var ks=Object.keys(BUILDS).sort(function(a,b){return BUILDS[a].site-BUILDS[b].site;}),i,B;
   for(i=0;i<ks.length;i++)if(!flags[ks[i]]){B=BUILDS[ks[i]];B.key=ks[i];return visits[B.site]?B:null;}
@@ -1467,11 +1480,12 @@ function finTick(now){
     x.moveTo(p.x+Math.cos(p.r)*p.s*1.6,p.y+Math.sin(p.r)*p.s*1.6);x.lineTo(p.x+Math.cos(p.r+2.4)*p.s,p.y+Math.sin(p.r+2.4)*p.s);x.lineTo(p.x+Math.cos(p.r-2.4)*p.s,p.y+Math.sin(p.r-2.4)*p.s);x.closePath();x.fill();}
   x.globalAlpha=1;
 }
+function machines(){var k,n=0,t=0;for(k in BUILDS){t++;if(flags[k])n++;}return n===t?"all five machines":n+" of 5 machines";}
 function finale(){
   mode="end";toast.hidden=true;hush(false);hint.hidden=true;var n=0,k;for(k in visits)n++;
   flags.finished=true;save();
   $("fin-p").textContent="From a paper lake to the top of the world, one fold at a time."+(inv.flag?" Your flag is flying on the summit.":"");
-  $("fin-s").textContent="You found "+n+" of 100 pages and built all five machines.";
+  $("fin-s").textContent="You found "+n+" of 100 pages and built "+machines()+".";
   var F=$("finale"),c=$("fw");c.getContext("2d").clearRect(0,0,c.width,c.height);
   F.hidden=false;fin.t0=performance.now();fin.parts=[];fin.next=0;fin.last=0;
   sfx("summit_fanfare",.6);if(inv.flag)setTimeout(function(){if(mode==="end")sfx("flag_plant",.6);},1600);
@@ -1915,7 +1929,7 @@ if(hadSave&&flags.finished)finishedStart();
 curEl=buildPage(cur);pagesEl.appendChild(curEl);wire(curEl);hud();packLabel();requestAnimationFrame(tick);
 near(cur);
 $("reset").addEventListener("click",function(){
-  if(!resetArmed){resetArmed=true;this.textContent="Yes, erase my hike";$("start-note").textContent="This erases your saved hike. Press OK again to start a new game, or pick Continue.";startSel=1;paintStart();return;}
+  if(!resetArmed){resetArmed=true;this.textContent="Yes, erase my hike";$("start-note").textContent="This erases your saved hike. Choose \""+this.textContent+"\" to start again, or \""+$("go").textContent+"\" to keep it.";startSel=1;paintStart();return;}
   wipe();cur=5;visits={};inv={};got={};flags={};said={};rot={};lockSaid={};applyFlags();redraw();hud();packLabel();this.hidden=true;$("go").textContent="Start the hike";$("start-note").textContent="";begin();});
 $("mapbtn").addEventListener("click",function(e){if(e.detail)this.blur();if(mode==="map")closeMap();else openMap();});
 $("map").addEventListener("click",closeMap);
